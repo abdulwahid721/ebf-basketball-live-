@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Play, Pause, RotateCcw, CheckCircle, Award, Plus, Trash2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import ClubLogo from './ClubLogo';
 
 export default function ScorekeeperModal({
   isOpen,
@@ -151,9 +152,10 @@ export default function ScorekeeperModal({
 
               <div className="grid grid-cols-3 items-center">
                 {/* Home */}
-                <div>
-                  <div className="text-sm sm:text-base font-extrabold truncate">{home?.name}</div>
-                  <div className="text-4xl sm:text-6xl font-black text-amber-400 mt-2">
+                <div className="flex flex-col items-center">
+                  <ClubLogo teamId={home?.id} size="md" className="mb-2" />
+                  <div className="text-sm sm:text-base font-extrabold truncate max-w-[150px]">{home?.name}</div>
+                  <div className="text-4xl sm:text-6xl font-black text-amber-400 mt-1">
                     {activeMatch.homeScore}
                   </div>
                   <div className="flex justify-center space-x-1.5 mt-4">
@@ -188,9 +190,10 @@ export default function ScorekeeperModal({
                 <div className="text-2xl font-light text-slate-600">VS</div>
 
                 {/* Away */}
-                <div>
-                  <div className="text-sm sm:text-base font-extrabold truncate">{away?.name}</div>
-                  <div className="text-4xl sm:text-6xl font-black text-amber-400 mt-2">
+                <div className="flex flex-col items-center">
+                  <ClubLogo teamId={away?.id} size="md" className="mb-2" />
+                  <div className="text-sm sm:text-base font-extrabold truncate max-w-[150px]">{away?.name}</div>
+                  <div className="text-4xl sm:text-6xl font-black text-amber-400 mt-1">
                     {activeMatch.awayScore}
                   </div>
                   <div className="flex justify-center space-x-1.5 mt-4">

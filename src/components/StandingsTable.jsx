@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Share2, Image, ChevronDown, Star, Download, Check, Sparkles } from 'lucide-react';
 import html2canvas from 'html2canvas';
+import ClubLogo from './ClubLogo';
 
 export default function StandingsTable({
   teams,
@@ -301,11 +302,7 @@ export default function StandingsTable({
                     {/* Team Name & Crest */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center space-x-3">
-                        <div
-                          className={`w-7 h-7 rounded-lg ${team.logoBg} ${team.logoColor} flex items-center justify-center font-bold text-[10px] shadow-sm shrink-0 border border-black/10`}
-                        >
-                          {team.badge || team.shortName}
-                        </div>
+                        <ClubLogo teamId={team.id} size="sm" />
                         <span className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
                           {team.name}
                         </span>

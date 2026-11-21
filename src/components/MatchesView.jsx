@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Clock, MapPin, Zap, Flame, Award, ChevronRight, Play, Pause } from 'lucide-react';
+import ClubLogo from './ClubLogo';
 
 export default function MatchesView({ matches, teams, onQuickScore, onOpenScorekeeper }) {
   const [filter, setFilter] = useState('ALL');
@@ -106,11 +107,7 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                       </h3>
                       <div className="text-xs text-slate-400 font-semibold">{home.shortName}</div>
                     </div>
-                    <div
-                      className={`w-12 h-12 rounded-2xl ${home.logoBg} ${home.logoColor} flex items-center justify-center font-bold text-lg shadow-sm border border-black/10 shrink-0`}
-                    >
-                      {home.badge}
-                    </div>
+                    <ClubLogo teamId={home.id} size="lg" />
                   </div>
 
                   {/* Scoreboard Middle */}
@@ -143,10 +140,8 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
 
                   {/* Away Team */}
                   <div className="md:col-span-3 flex items-center justify-between md:justify-start md:space-x-4">
-                    <div
-                      className={`w-12 h-12 rounded-2xl ${away.logoBg} ${away.logoColor} flex items-center justify-center font-bold text-lg shadow-sm border border-black/10 shrink-0 order-last md:order-first`}
-                    >
-                      {away.badge}
+                    <div className="order-last md:order-first">
+                      <ClubLogo teamId={away.id} size="lg" />
                     </div>
                     <div>
                       <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
