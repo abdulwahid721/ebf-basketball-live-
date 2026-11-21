@@ -31,6 +31,15 @@ export const INITIAL_TEAMS = [
     pd: 70,
     form: ['W', 'W', 'W', 'W'],
     pts: 8,
+    coach: 'Ochalla Omod',
+    arena: 'Gambella Stadium Court',
+    roster: [
+      { id: 'p1', num: 7, name: 'Ochalla Cham', pos: 'PG', height: '1.88m', ppg: 22.5, rpg: 4.2, apg: 7.1, spg: 2.1 },
+      { id: 'p2', num: 11, name: 'Omot Gach', pos: 'SF', height: '2.01m', ppg: 18.0, rpg: 8.5, apg: 2.8, spg: 1.4 },
+      { id: 'p3', num: 23, name: 'Thok Pal', pos: 'C', height: '2.08m', ppg: 14.2, rpg: 11.2, apg: 1.2, spg: 0.8 },
+      { id: 'p4', num: 3, name: 'Ruach Deng', pos: 'SG', height: '1.85m', ppg: 12.0, rpg: 3.1, apg: 4.5, spg: 1.8 },
+      { id: 'p5', num: 15, name: 'Khor Nyang', pos: 'PF', height: '1.98m', ppg: 10.5, rpg: 6.8, apg: 1.5, spg: 0.9 },
+    ],
   },
   {
     id: 'sheger',
@@ -47,6 +56,15 @@ export const INITIAL_TEAMS = [
     pd: -1,
     form: ['W', 'W', 'W', 'L'],
     pts: 7,
+    coach: 'Bekele Desta',
+    arena: 'Sheger Sports Complex',
+    roster: [
+      { id: 'p6', num: 24, name: 'Tolera Megersa', pos: 'SG', height: '1.92m', ppg: 24.0, rpg: 5.1, apg: 5.2, spg: 2.3 },
+      { id: 'p7', num: 10, name: 'Biruk Assefa', pos: 'SF', height: '1.98m', ppg: 17.5, rpg: 7.8, apg: 3.1, spg: 1.2 },
+      { id: 'p8', num: 33, name: 'Gemechu Dibaba', pos: 'C', height: '2.06m', ppg: 15.0, rpg: 10.4, apg: 1.8, spg: 0.7 },
+      { id: 'p9', num: 5, name: 'Henok Tadesse', pos: 'PG', height: '1.83m', ppg: 11.2, rpg: 3.4, apg: 6.4, spg: 1.9 },
+      { id: 'p10', num: 12, name: 'Dawit Bekele', pos: 'PF', height: '1.96m', ppg: 9.8, rpg: 5.5, apg: 1.2, spg: 0.8 },
+    ],
   },
   {
     id: 'welkite',
@@ -63,6 +81,15 @@ export const INITIAL_TEAMS = [
     pd: -9,
     form: ['W', 'W', 'L', 'L'],
     pts: 6,
+    coach: 'Hailemariam Zewde',
+    arena: 'Welkite Gymnasium',
+    roster: [
+      { id: 'p11', num: 8, name: 'Fikru Hailu', pos: 'PG', height: '1.86m', ppg: 20.2, rpg: 3.8, apg: 5.8, spg: 1.6 },
+      { id: 'p12', num: 21, name: 'Temesgen Worku', pos: 'PF', height: '2.00m', ppg: 16.5, rpg: 9.1, apg: 2.0, spg: 1.1 },
+      { id: 'p13', num: 14, name: 'Kassahun Belay', pos: 'SF', height: '1.95m', ppg: 13.0, rpg: 6.2, apg: 2.4, spg: 1.0 },
+      { id: 'p14', num: 2, name: 'Aman Sultan', pos: 'SG', height: '1.88m', ppg: 10.4, rpg: 2.9, apg: 3.2, spg: 1.3 },
+      { id: 'p15', num: 35, name: 'Dereje Mengistu', pos: 'C', height: '2.05m', ppg: 8.8, rpg: 8.0, apg: 1.0, spg: 0.6 },
+    ],
   },
   {
     id: 'sports-academy',
@@ -79,6 +106,15 @@ export const INITIAL_TEAMS = [
     pd: -22,
     form: ['L', 'W', 'L', 'L'],
     pts: 5,
+    coach: 'Solomon Gebre',
+    arena: 'National Youth Sports Center',
+    roster: [
+      { id: 'p16', num: 4, name: 'Yared Tesfaye', pos: 'PG', height: '1.87m', ppg: 21.0, rpg: 4.0, apg: 6.2, spg: 2.0 },
+      { id: 'p17', num: 13, name: 'Natnael Kassa', pos: 'C', height: '2.04m', ppg: 13.5, rpg: 8.8, apg: 1.4, spg: 0.9 },
+      { id: 'p18', num: 9, name: 'Yonatan Girma', pos: 'SG', height: '1.90m', ppg: 12.8, rpg: 3.6, apg: 3.5, spg: 1.5 },
+      { id: 'p19', num: 22, name: 'Binyam Negash', pos: 'PF', height: '1.97m', ppg: 11.2, rpg: 6.4, apg: 1.8, spg: 0.8 },
+      { id: 'p20', num: 18, name: 'Desta Alemayehu', pos: 'SF', height: '1.94m', ppg: 9.5, rpg: 4.8, apg: 2.0, spg: 1.1 },
+    ],
   },
   {
     id: 'hawassa',
@@ -95,6 +131,15 @@ export const INITIAL_TEAMS = [
     pd: -38,
     form: ['L', 'L', 'L', 'L'],
     pts: 4,
+    coach: 'Mulugeta Kebede',
+    arena: 'Hawassa Stadium Arena',
+    roster: [
+      { id: 'p21', num: 9, name: 'Abel Girma', pos: 'SG', height: '1.85m', ppg: 18.5, rpg: 3.9, apg: 4.1, spg: 1.7 },
+      { id: 'p22', num: 14, name: 'Eyob Million', pos: 'SF', height: '1.96m', ppg: 14.0, rpg: 7.2, apg: 2.5, spg: 1.0 },
+      { id: 'p23', num: 30, name: 'Zelalem Teshome', pos: 'C', height: '2.03m', ppg: 11.8, rpg: 9.5, apg: 1.1, spg: 0.5 },
+      { id: 'p24', num: 6, name: 'Surafel Wolde', pos: 'PG', height: '1.82m', ppg: 9.6, rpg: 3.0, apg: 5.2, spg: 1.4 },
+      { id: 'p25', num: 17, name: 'Nahom Berhanu', pos: 'PF', height: '1.98m', ppg: 8.2, rpg: 5.8, apg: 1.0, spg: 0.7 },
+    ],
   },
   {
     id: 'addis-ababa',
@@ -111,6 +156,15 @@ export const INITIAL_TEAMS = [
     pd: 29,
     form: ['W', 'L', 'W', 'W'],
     pts: 7,
+    coach: 'Ephrem Wolde',
+    arena: 'Addis Ababa Stadium Hall',
+    roster: [
+      { id: 'p26', num: 1, name: 'Samuel Getachew', pos: 'PG', height: '1.89m', ppg: 23.0, rpg: 4.5, apg: 7.8, spg: 2.5 },
+      { id: 'p27', num: 34, name: 'Solomon Tsegaye', pos: 'C', height: '2.07m', ppg: 16.0, rpg: 11.8, apg: 2.0, spg: 1.2 },
+      { id: 'p28', num: 11, name: 'Elias Teklu', pos: 'SG', height: '1.91m', ppg: 14.5, rpg: 3.8, apg: 3.9, spg: 1.6 },
+      { id: 'p29', num: 23, name: 'Daniel Asnake', pos: 'SF', height: '1.99m', ppg: 12.0, rpg: 6.8, apg: 2.2, spg: 1.1 },
+      { id: 'p30', num: 8, name: 'Robel Shiferaw', pos: 'PF', height: '1.97m', ppg: 10.2, rpg: 6.0, apg: 1.4, spg: 0.8 },
+    ],
   },
   {
     id: 'dire-dawa',
@@ -127,6 +181,15 @@ export const INITIAL_TEAMS = [
     pd: -30,
     form: ['L', 'W', 'L', 'L'],
     pts: 5,
+    coach: 'Ahmed Mohammed',
+    arena: 'Dire Dawa Sports Complex',
+    roster: [
+      { id: 'p31', num: 10, name: 'Mustafa Hassen', pos: 'SG', height: '1.87m', ppg: 19.4, rpg: 4.0, apg: 4.5, spg: 1.5 },
+      { id: 'p32', num: 21, name: 'Fuad Abdurahman', pos: 'PF', height: '1.99m', ppg: 15.2, rpg: 8.6, apg: 1.8, spg: 1.0 },
+      { id: 'p33', num: 5, name: 'Bilal Seid', pos: 'PG', height: '1.82m', ppg: 10.8, rpg: 2.8, apg: 5.6, spg: 1.8 },
+      { id: 'p34', num: 15, name: 'Khalid Omer', pos: 'C', height: '2.04m', ppg: 9.5, rpg: 7.9, apg: 0.9, spg: 0.6 },
+      { id: 'p35', num: 7, name: 'Tewodros Lemma', pos: 'SF', height: '1.94m', ppg: 8.9, rpg: 4.5, apg: 2.1, spg: 0.9 },
+    ],
   },
   {
     id: 'harar',
@@ -143,6 +206,15 @@ export const INITIAL_TEAMS = [
     pd: -30,
     form: ['L', 'L', 'W', 'L'],
     pts: 5,
+    coach: 'Usman Ali',
+    arena: 'Harar Jugol Arena',
+    roster: [
+      { id: 'p36', num: 11, name: 'Jemal Abdi', pos: 'PG', height: '1.84m', ppg: 18.8, rpg: 3.5, apg: 6.0, spg: 1.9 },
+      { id: 'p37', num: 23, name: 'Eskinder Teshome', pos: 'SF', height: '1.96m', ppg: 14.6, rpg: 6.5, apg: 2.8, spg: 1.2 },
+      { id: 'p38', num: 33, name: 'Mekonnen Fisseha', pos: 'C', height: '2.05m', ppg: 12.0, rpg: 9.0, apg: 1.2, spg: 0.7 },
+      { id: 'p39', num: 8, name: 'Yosef Alemu', pos: 'SG', height: '1.88m', ppg: 10.5, rpg: 3.2, apg: 3.0, spg: 1.1 },
+      { id: 'p40', num: 16, name: 'Samson Bekele', pos: 'PF', height: '1.98m', ppg: 9.1, rpg: 5.4, apg: 1.5, spg: 0.8 },
+    ],
   },
 ];
 
@@ -165,6 +237,10 @@ export const INITIAL_MATCHES = [
     possession: 'home',
     fouls: { home: 4, away: 3 },
     timeouts: { home: 2, away: 1 },
+    topPerformers: [
+      { name: 'Ochalla Cham', team: 'GAM', pts: 26, ast: 6 },
+      { name: 'Tolera Megersa', team: 'SHE', pts: 28, reb: 5 },
+    ],
   },
   {
     id: 'm2',
@@ -179,7 +255,11 @@ export const INITIAL_MATCHES = [
       home: [16, 17, 18, 17],
       away: [14, 16, 20, 15],
     },
-    topScorer: 'T. Bekele (24 pts)',
+    topScorer: 'Fikru Hailu (24 pts)',
+    topPerformers: [
+      { name: 'Fikru Hailu', team: 'WEL', pts: 24, ast: 5 },
+      { name: 'Abel Girma', team: 'HAW', pts: 21, reb: 4 },
+    ],
   },
   {
     id: 'm3',

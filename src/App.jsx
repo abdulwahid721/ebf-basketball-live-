@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import StandingsTable from './components/StandingsTable';
 import MatchesView from './components/MatchesView';
+import RostersView from './components/RostersView';
 import ScorekeeperModal from './components/ScorekeeperModal';
 import ShareModal from './components/ShareModal';
+import DatabaseSettingsModal from './components/DatabaseSettingsModal';
 import {
   INITIAL_LEAGUES,
   SEASONS,
@@ -11,6 +13,7 @@ import {
   INITIAL_TEAMS,
   INITIAL_MATCHES,
 } from './data/mockData';
+import { getSupabase, getSupabaseConfig } from './services/supabaseClient';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('standings');
@@ -30,6 +33,12 @@ export default function App() {
     return saved ? JSON.parse(saved) : INITIAL_MATCHES;
   });
 
+  const [isDatabaseConnected, setIsDatabaseConnected] = useState(false);
+  const [isScorekeeperOpen, setIsScorekeeperOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isDbSettingsOpen, setIsDbSettingsOpen] = useState(false);
+
+  // Sync to local storage
   useEffect(() => {
     localStorage.setItem('ebf_teams_v1', JSON.stringify(teams));
   }, [teams]);
@@ -38,15 +47,60 @@ export default function App() {
     localStorage.setItem('ebf_matches_v1', JSON.stringify(matches));
   }, [matches]);
 
-  const [isScorekeeperOpen, setIsScorekeeperOpen] = useState(false);
-  const [isShareOpen, setIsShareOpen] = useState(false);
+  // Real-time Supabase Subscription
+  useEffect(() => {
+    const client = getSupabase();
+    if (!client) {
+      setIsDatabaseConnected(false);
+      return;
+    }
+
+    setIsDatabaseConnected(true);
+
+    // Channel for real-time live score broadcast across all devices
+    const channel = client.channel('ebf_basketball_live', {
+      config: { broadcast: { self: false } },
+    });
+
+    channel
+      .on('broadcast', { event: 'score_update' }, (payload) => {
+        if (payload?.matches) {
+          setMatches(payload.matches);
+        }
+        if (payload?.teams) {
+          setTeams(payload.teams);
+        }
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          setIsDatabaseConnected(true);
+        }
+      });
+
+    return () => {
+      client.removeChannel(channel);
+    };
+  }, []);
+
+  // Broadcast state change to Supabase if connected
+  const broadcastUpdate = (updatedMatches, updatedTeams) => {
+    const client = getSupabase();
+    if (client) {
+      const channel = client.channel('ebf_basketball_live');
+      channel.send({
+        type: 'broadcast',
+        event: 'score_update',
+        payload: { matches: updatedMatches, teams: updatedTeams },
+      });
+    }
+  };
 
   const isLiveMatchActive = matches.some((m) => m.status === 'LIVE');
 
   // Quick Score Handler
   const handleQuickScore = (matchId, side, amount) => {
-    setMatches((prev) =>
-      prev.map((m) => {
+    setMatches((prev) => {
+      const updated = prev.map((m) => {
         if (m.id !== matchId) return m;
         const newHome = side === 'home' ? m.homeScore + amount : m.homeScore;
         const newAway = side === 'away' ? m.awayScore + amount : m.awayScore;
@@ -62,12 +116,13 @@ export default function App() {
           awayScore: newAway,
           quarters: newQuarters,
         };
-      })
-    );
+      });
+      broadcastUpdate(updated, teams);
+      return updated;
+    });
   };
 
-  // When a match is marked finished, update FIBA Standings:
-  // Win = 2 PTS, Loss = 1 PT
+  // When a match is marked finished, update FIBA Standings (Win = 2 PTS, Loss = 1 PT)
   const handleFinishMatch = (matchId) => {
     const match = matches.find((m) => m.id === matchId);
     if (!match || match.status === 'FINISHED') return;
@@ -79,54 +134,54 @@ export default function App() {
     const winnerScore = Math.max(match.homeScore, match.awayScore);
     const loserScore = Math.min(match.homeScore, match.awayScore);
 
-    // Update match status
-    setMatches((prev) =>
-      prev.map((m) => (m.id === matchId ? { ...m, status: 'FINISHED' } : m))
+    const updatedMatches = matches.map((m) =>
+      m.id === matchId ? { ...m, status: 'FINISHED' } : m
     );
 
-    // Update teams standings table
-    setTeams((prev) =>
-      prev.map((team) => {
-        if (team.id === winnerId) {
-          const newGP = team.gp + 1;
-          const newW = team.w + 1;
-          const newPF = team.pf + winnerScore;
-          const newPA = team.pa + loserScore;
-          const newPD = newPF - newPA;
-          const newForm = ['W', ...team.form.slice(0, 3)];
-          const newPTS = newW * 2 + team.l * 1;
-          return {
-            ...team,
-            gp: newGP,
-            w: newW,
-            pf: newPF,
-            pa: newPA,
-            pd: newPD,
-            form: newForm,
-            pts: newPTS,
-          };
-        } else if (team.id === loserId) {
-          const newGP = team.gp + 1;
-          const newL = team.l + 1;
-          const newPF = team.pf + loserScore;
-          const newPA = team.pa + winnerScore;
-          const newPD = newPF - newPA;
-          const newForm = ['L', ...team.form.slice(0, 3)];
-          const newPTS = team.w * 2 + newL * 1;
-          return {
-            ...team,
-            gp: newGP,
-            l: newL,
-            pf: newPF,
-            pa: newPA,
-            pd: newPD,
-            form: newForm,
-            pts: newPTS,
-          };
-        }
-        return team;
-      })
-    );
+    const updatedTeams = teams.map((team) => {
+      if (team.id === winnerId) {
+        const newGP = team.gp + 1;
+        const newW = team.w + 1;
+        const newPF = team.pf + winnerScore;
+        const newPA = team.pa + loserScore;
+        const newPD = newPF - newPA;
+        const newForm = ['W', ...team.form.slice(0, 3)];
+        const newPTS = newW * 2 + team.l * 1;
+        return {
+          ...team,
+          gp: newGP,
+          w: newW,
+          pf: newPF,
+          pa: newPA,
+          pd: newPD,
+          form: newForm,
+          pts: newPTS,
+        };
+      } else if (team.id === loserId) {
+        const newGP = team.gp + 1;
+        const newL = team.l + 1;
+        const newPF = team.pf + loserScore;
+        const newPA = team.pa + winnerScore;
+        const newPD = newPF - newPA;
+        const newForm = ['L', ...team.form.slice(0, 3)];
+        const newPTS = team.w * 2 + newL * 1;
+        return {
+          ...team,
+          gp: newGP,
+          l: newL,
+          pf: newPF,
+          pa: newPA,
+          pd: newPD,
+          form: newForm,
+          pts: newPTS,
+        };
+      }
+      return team;
+    });
+
+    setMatches(updatedMatches);
+    setTeams(updatedTeams);
+    broadcastUpdate(updatedMatches, updatedTeams);
   };
 
   const handleResetData = () => {
@@ -134,6 +189,7 @@ export default function App() {
     localStorage.removeItem('ebf_matches_v1');
     setTeams(INITIAL_TEAMS);
     setMatches(INITIAL_MATCHES);
+    broadcastUpdate(INITIAL_MATCHES, INITIAL_TEAMS);
   };
 
   return (
@@ -144,7 +200,9 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
+        onOpenDatabaseSettings={() => setIsDbSettingsOpen(true)}
         isLiveMatchActive={isLiveMatchActive}
+        isDatabaseConnected={isDatabaseConnected}
       />
 
       {/* Main Container */}
@@ -165,13 +223,15 @@ export default function App() {
             setRoundOnly={setRoundOnly}
             onShare={() => setIsShareOpen(true)}
           />
-        ) : (
+        ) : activeTab === 'matches' ? (
           <MatchesView
             matches={matches}
             teams={teams}
             onQuickScore={handleQuickScore}
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
           />
+        ) : (
+          <RostersView teams={teams} />
         )}
       </main>
 
@@ -180,9 +240,21 @@ export default function App() {
         isOpen={isScorekeeperOpen}
         onClose={() => setIsScorekeeperOpen(false)}
         matches={matches}
-        setMatches={setMatches}
+        setMatches={(newMatches) => {
+          setMatches(newMatches);
+          broadcastUpdate(
+            typeof newMatches === 'function' ? newMatches(matches) : newMatches,
+            teams
+          );
+        }}
         teams={teams}
-        setTeams={setTeams}
+        setTeams={(newTeams) => {
+          setTeams(newTeams);
+          broadcastUpdate(
+            matches,
+            typeof newTeams === 'function' ? newTeams(teams) : newTeams
+          );
+        }}
         onFinishMatch={handleFinishMatch}
         onResetData={handleResetData}
       />
@@ -193,12 +265,22 @@ export default function App() {
         selectedRound={selectedRound}
       />
 
+      <DatabaseSettingsModal
+        isOpen={isDbSettingsOpen}
+        onClose={() => setIsDbSettingsOpen(false)}
+        isConnected={isDatabaseConnected}
+        onConfigUpdated={() => {
+          const config = getSupabaseConfig();
+          setIsDatabaseConnected(config.isConfigured);
+        }}
+      />
+
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-400">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>© {new Date().getFullYear()} Ethiopian Basketball Federation (EBF) • Live Portal</div>
           <div className="font-semibold text-slate-500">
-            Powered by Antigravity • Ready for <span className="text-blue-600 font-bold">ethiofightnight.pro.et</span>
+            Powered by Antigravity • Live at <span className="text-blue-600 font-bold">ethiofightnight.pro.et</span>
           </div>
         </div>
       </footer>
