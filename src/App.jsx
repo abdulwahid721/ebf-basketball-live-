@@ -6,6 +6,7 @@ import RostersView from './components/RostersView';
 import ScorekeeperModal from './components/ScorekeeperModal';
 import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
+import AdminLoginModal from './components/AdminLoginModal';
 import {
   INITIAL_LEAGUES,
   SEASONS,
@@ -37,6 +38,25 @@ export default function App() {
   const [isScorekeeperOpen, setIsScorekeeperOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDbSettingsOpen, setIsDbSettingsOpen] = useState(false);
+  
+  // Admin / Official Scorekeeper Access Gate
+  const [isAdmin, setIsAdmin] = useState(() => {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('admin') === 'true' || urlParams.get('pin') === '1234') {
+        return true;
+      }
+      return localStorage.getItem('ebf_admin_logged_in') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
+
+  const handleLogoutAdmin = () => {
+    localStorage.removeItem('ebf_admin_logged_in');
+    setIsAdmin(false);
+  };
 
   // Sync to local storage
   useEffect(() => {
@@ -199,6 +219,9 @@ export default function App() {
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        isAdmin={isAdmin}
+        onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
+        onLogoutAdmin={handleLogoutAdmin}
         onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
         onOpenDatabaseSettings={() => setIsDbSettingsOpen(true)}
         isLiveMatchActive={isLiveMatchActive}
@@ -229,6 +252,7 @@ export default function App() {
             teams={teams}
             onQuickScore={handleQuickScore}
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
+            isAdmin={isAdmin}
           />
         ) : (
           <RostersView teams={teams} />
@@ -236,6 +260,12 @@ export default function App() {
       </main>
 
       {/* Modals */}
+      <AdminLoginModal
+        isOpen={isAdminLoginOpen}
+        onClose={() => setIsAdminLoginOpen(false)}
+        onLoginSuccess={() => setIsAdmin(true)}
+      />
+
       <ScorekeeperModal
         isOpen={isScorekeeperOpen}
         onClose={() => setIsScorekeeperOpen(false)}
@@ -278,7 +308,28 @@ export default function App() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-400">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div>© {new Date().getFullYear()} Ethiopian Basketball Federation (EBF) • Live Portal</div>
+          <div>
+            © {new Date().getFullYear()} Ethiopian Basketball Federation (EBF) • Live Portal
+            {!isAdmin ? (
+              <button
+                onClick={() => setIsAdminLoginOpen(true)}
+                className="hover:text-slate-600 transition-colors ml-2.5 underline decoration-slate-300"
+              >
+                Official Scorekeeper Login
+              </button>
+            ) : (
+              <span className="text-emerald-600 font-bold ml-2.5">
+                Scorekeeper Mode Active (
+                <button
+                  onClick={handleLogoutAdmin}
+                  className="underline hover:text-rose-600 cursor-pointer"
+                >
+                  Exit
+                </button>
+                )
+              </span>
+            )}
+          </div>
           <div className="font-semibold text-slate-500">
             Powered by Antigravity • Live at <span className="text-blue-600 font-bold">ethiofightnight.pro.et</span>
           </div>

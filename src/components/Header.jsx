@@ -1,9 +1,12 @@
 import React from 'react';
-import { Trophy, Activity, ShieldCheck, Flame, Database, Users } from 'lucide-react';
+import { Trophy, Activity, ShieldCheck, Flame, Database, Users, Lock, LogOut } from 'lucide-react';
 
 export default function Header({
   activeTab,
   setActiveTab,
+  isAdmin,
+  onOpenAdminLogin,
+  onLogoutAdmin,
   onOpenScorekeeper,
   onOpenDatabaseSettings,
   isLiveMatchActive,
@@ -88,30 +91,55 @@ export default function Header({
         {/* Action Controls */}
         <div className="flex items-center space-x-2 sm:space-x-3">
           
-          {/* Cloud Database Status / Config Button */}
-          <button
-            onClick={onOpenDatabaseSettings}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
-              isDatabaseConnected
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-            }`}
-            title="Configure Real-time Supabase Database"
-          >
-            <span className={`w-2 h-2 rounded-full ${isDatabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
-            <Database className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{isDatabaseConnected ? 'Cloud Sync: Active' : 'Cloud DB'}</span>
-          </button>
+          {/* If Scorekeeper is Logged In: Show Admin Controls */}
+          {isAdmin ? (
+            <div className="flex items-center space-x-2 animate-fadeIn">
+              {/* Cloud Database Config */}
+              <button
+                onClick={onOpenDatabaseSettings}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                  isDatabaseConnected
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+                title="Configure Real-time Supabase Database"
+              >
+                <span className={`w-2 h-2 rounded-full ${isDatabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
+                <Database className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">{isDatabaseConnected ? 'Sync: Active' : 'Cloud DB'}</span>
+              </button>
 
-          {/* Scorekeeper Button */}
-          <button
-            onClick={onOpenScorekeeper}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors active:scale-95"
-            title="Update live match or standings"
-          >
-            <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse" />
-            <span>Scorekeeper</span>
-          </button>
+              {/* Scorekeeper Control Button */}
+              <button
+                onClick={onOpenScorekeeper}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors active:scale-95"
+                title="Open Scorekeeper Controls"
+              >
+                <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse" />
+                <span>Scorekeeper</span>
+              </button>
+
+              {/* Exit Admin Mode */}
+              <button
+                onClick={onLogoutAdmin}
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-rose-600 transition-colors"
+                title="Exit Scorekeeper Mode"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            /* Public / Fan View: Show subtle official access button */
+            <button
+              onClick={onOpenAdminLogin}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 text-xs font-medium transition-colors"
+              title="Official Scorekeeper Login"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Official Login</span>
+            </button>
+          )}
+
         </div>
 
       </div>

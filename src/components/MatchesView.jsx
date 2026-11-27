@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Clock, MapPin, Zap, Flame, Award, ChevronRight, Play, Pause } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 
-export default function MatchesView({ matches, teams, onQuickScore, onOpenScorekeeper }) {
+export default function MatchesView({ matches, teams, onQuickScore, onOpenScorekeeper, isAdmin = false }) {
   const [filter, setFilter] = useState('ALL');
 
   const getTeam = (id) => teams.find((t) => t.id === id) || { name: 'Unknown Team', shortName: 'UNK', badge: '🏀', logoBg: 'bg-slate-700', logoColor: 'text-white' };
@@ -191,9 +191,9 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                   </div>
                 )}
 
-                {/* Live Quick Scoring Bar (For interactive scoring!) */}
-                {isLive && (
-                  <div className="mt-5 pt-4 border-t border-slate-100 bg-slate-50 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-4 flex flex-wrap items-center justify-between gap-3">
+                {/* Live Quick Scoring Bar (Only visible to Authorized Scorekeepers / Admins) */}
+                {isLive && isAdmin && (
+                  <div className="mt-5 pt-4 border-t border-slate-100 bg-slate-50 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-4 flex flex-wrap items-center justify-between gap-3 animate-fadeIn">
                     <div className="flex items-center space-x-2">
                       <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         Quick Add Points:
