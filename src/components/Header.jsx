@@ -19,17 +19,13 @@ export default function Header({
         {/* Brand / Logo & Navigation */}
         <div className="flex items-center space-x-6 sm:space-x-10">
           <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveTab('standings')}>
-            {/* EBF Custom Basketball Emblem */}
-            <div className="w-10 h-10 rounded-full bg-slate-50 border-2 border-slate-200 flex items-center justify-center p-1 shadow-inner relative group">
-              <svg viewBox="0 0 40 40" className="w-full h-full">
-                <circle cx="20" cy="20" r="18" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
-                <path d="M 2 20 H 38" stroke="#334155" strokeWidth="1.8" />
-                <path d="M 20 2 V 38" stroke="#334155" strokeWidth="1.8" />
-                <path d="M 7 7 C 15 15, 15 25, 7 33" stroke="#334155" strokeWidth="1.5" fill="none" />
-                <path d="M 33 7 C 25 15, 25 25, 33 33" stroke="#334155" strokeWidth="1.5" fill="none" />
-                <circle cx="20" cy="20" r="5" fill="#f59e0b" />
-                <text x="20" y="22" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#ffffff">EBF</text>
-              </svg>
+            {/* EBF Official Emblem */}
+            <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm relative group">
+              <img
+                src="/ebf-logo.jpg"
+                alt="Ethiopian Basketball Federation Logo"
+                className="w-full h-full object-cover rounded-full"
+              />
               {isLiveMatchActive && (
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>

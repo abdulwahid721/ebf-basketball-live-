@@ -57,16 +57,12 @@ export default function StandingsTable({
       {/* Top Banner Card (Matching exact screenshot) */}
       <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-4">
-          <div className="w-14 h-14 rounded-full bg-slate-50 border-2 border-slate-200 p-1 flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 40 40" className="w-full h-full">
-              <circle cx="20" cy="20" r="18" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
-              <path d="M 2 20 H 38" stroke="#334155" strokeWidth="1.8" />
-              <path d="M 20 2 V 38" stroke="#334155" strokeWidth="1.8" />
-              <path d="M 7 7 C 15 15, 15 25, 7 33" stroke="#334155" strokeWidth="1.5" fill="none" />
-              <path d="M 33 7 C 25 15, 25 25, 33 33" stroke="#334155" strokeWidth="1.5" fill="none" />
-              <circle cx="20" cy="20" r="4.5" fill="#f59e0b" />
-              <text x="20" y="21.5" textAnchor="middle" fontSize="4.5" fontWeight="bold" fill="#ffffff">EBF</text>
-            </svg>
+          <div className="w-14 h-14 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+            <img
+              src="/ebf-logo.jpg"
+              alt="Ethiopian Basketball Federation Logo"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -241,11 +237,12 @@ export default function StandingsTable({
         {/* Table Card Header */}
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center p-0.5 shadow-sm">
-              <svg viewBox="0 0 24 24" className="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M4.93 4.93l4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83L4.93 19.07" />
-              </svg>
+            <div className="w-8 h-8 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shadow-sm">
+              <img
+                src="/ebf-logo.jpg"
+                alt="EBF Logo"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
               <div className="text-sm font-bold text-slate-900 leading-tight">League</div>
