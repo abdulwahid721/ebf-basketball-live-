@@ -5,6 +5,7 @@ import ClubLogo from './ClubLogo';
 
 export default function StandingsTable({
   teams,
+  brand,
   selectedLeague,
   setSelectedLeague,
   leagues,
@@ -59,17 +60,17 @@ export default function StandingsTable({
         <div className="flex items-center space-x-4">
           <div className="w-14 h-14 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
             <img
-              src="/ebf-logo.jpg"
+              src={brand?.logoUrl || '/ebf-logo.jpg'}
               alt="Ethiopian Basketball Federation Logo"
               className="w-full h-full object-cover"
             />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              EBF League Standings
+              {brand?.title || 'EBF League Standings'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 font-medium">
-              Ethiopian Basketball Federation
+              {brand?.subtitle || 'Ethiopian Basketball Federation'}
             </p>
           </div>
         </div>
@@ -239,7 +240,7 @@ export default function StandingsTable({
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shadow-sm">
               <img
-                src="/ebf-logo.jpg"
+                src={brand?.logoUrl || '/ebf-logo.jpg'}
                 alt="EBF Logo"
                 className="w-full h-full object-cover"
               />
@@ -299,7 +300,7 @@ export default function StandingsTable({
                     {/* Team Name & Crest */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center space-x-3">
-                        <ClubLogo teamId={team.id} size="sm" />
+                        <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="sm" />
                         <span className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
                           {team.name}
                         </span>

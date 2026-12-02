@@ -16,6 +16,13 @@ import {
 } from './data/mockData';
 import { getSupabase, getSupabaseConfig } from './services/supabaseClient';
 
+const DEFAULT_BRAND = {
+  logoUrl: '/ebf-logo.jpg',
+  title: 'EBF League Standings',
+  subtitle: 'Ethiopian Basketball Federation',
+  navTitle: 'EBF BASKETBALL',
+};
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('standings');
   const [selectedLeague, setSelectedLeague] = useState(INITIAL_LEAGUES[0]);
@@ -24,6 +31,15 @@ export default function App() {
   const [roundOnly, setRoundOnly] = useState(false);
 
   // Persistent state with localStorage fallback
+  const [brand, setBrand] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ebf_brand_v1');
+      return saved ? { ...DEFAULT_BRAND, ...JSON.parse(saved) } : DEFAULT_BRAND;
+    } catch {
+      return DEFAULT_BRAND;
+    }
+  });
+
   const [teams, setTeams] = useState(() => {
     const saved = localStorage.getItem('ebf_teams_v1');
     return saved ? JSON.parse(saved) : INITIAL_TEAMS;
@@ -43,7 +59,8 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(() => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('admin') === 'true' || urlParams.get('pin') === '1234') {
+      const storedPin = localStorage.getItem('ebf_custom_pin') || '1234';
+      if (urlParams.get('admin') === 'true' || urlParams.get('pin') === storedPin) {
         return true;
       }
       return localStorage.getItem('ebf_admin_logged_in') === 'true';
@@ -58,7 +75,15 @@ export default function App() {
     setIsAdmin(false);
   };
 
-  // Sync to local storage
+  // Sync to local storage & update browser tab icon
+  useEffect(() => {
+    localStorage.setItem('ebf_brand_v1', JSON.stringify(brand));
+    const favicon = document.querySelector("link[rel='icon']");
+    if (favicon && brand?.logoUrl) {
+      favicon.href = brand.logoUrl;
+    }
+  }, [brand]);
+
   useEffect(() => {
     localStorage.setItem('ebf_teams_v1', JSON.stringify(teams));
   }, [teams]);
@@ -77,18 +102,22 @@ export default function App() {
 
     setIsDatabaseConnected(true);
 
-    // Channel for real-time live score broadcast across all devices
+    // Channel for real-time live score & branding broadcast across all devices
     const channel = client.channel('ebf_basketball_live', {
       config: { broadcast: { self: false } },
     });
 
     channel
-      .on('broadcast', { event: 'score_update' }, (payload) => {
-        if (payload?.matches) {
-          setMatches(payload.matches);
+      .on('broadcast', { event: 'score_update' }, (msg) => {
+        const data = msg?.payload || msg;
+        if (data?.matches) {
+          setMatches(data.matches);
         }
-        if (payload?.teams) {
-          setTeams(payload.teams);
+        if (data?.teams) {
+          setTeams(data.teams);
+        }
+        if (data?.brand) {
+          setBrand(data.brand);
         }
       })
       .subscribe((status) => {
@@ -103,14 +132,14 @@ export default function App() {
   }, []);
 
   // Broadcast state change to Supabase if connected
-  const broadcastUpdate = (updatedMatches, updatedTeams) => {
+  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brand) => {
     const client = getSupabase();
     if (client) {
       const channel = client.channel('ebf_basketball_live');
       channel.send({
         type: 'broadcast',
         event: 'score_update',
-        payload: { matches: updatedMatches, teams: updatedTeams },
+        payload: { matches: updatedMatches, teams: updatedTeams, brand: updatedBrand },
       });
     }
   };
@@ -207,9 +236,11 @@ export default function App() {
   const handleResetData = () => {
     localStorage.removeItem('ebf_teams_v1');
     localStorage.removeItem('ebf_matches_v1');
+    localStorage.removeItem('ebf_brand_v1');
     setTeams(INITIAL_TEAMS);
     setMatches(INITIAL_MATCHES);
-    broadcastUpdate(INITIAL_MATCHES, INITIAL_TEAMS);
+    setBrand(DEFAULT_BRAND);
+    broadcastUpdate(INITIAL_MATCHES, INITIAL_TEAMS, DEFAULT_BRAND);
   };
 
   return (
@@ -219,6 +250,7 @@ export default function App() {
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        brand={brand}
         isAdmin={isAdmin}
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
         onLogoutAdmin={handleLogoutAdmin}
@@ -233,6 +265,7 @@ export default function App() {
         {activeTab === 'standings' ? (
           <StandingsTable
             teams={teams}
+            brand={brand}
             selectedLeague={selectedLeague}
             setSelectedLeague={setSelectedLeague}
             leagues={INITIAL_LEAGUES}
@@ -271,19 +304,21 @@ export default function App() {
         onClose={() => setIsScorekeeperOpen(false)}
         matches={matches}
         setMatches={(newMatches) => {
-          setMatches(newMatches);
-          broadcastUpdate(
-            typeof newMatches === 'function' ? newMatches(matches) : newMatches,
-            teams
-          );
+          const resolved = typeof newMatches === 'function' ? newMatches(matches) : newMatches;
+          setMatches(resolved);
+          broadcastUpdate(resolved, teams, brand);
         }}
         teams={teams}
         setTeams={(newTeams) => {
-          setTeams(newTeams);
-          broadcastUpdate(
-            matches,
-            typeof newTeams === 'function' ? newTeams(teams) : newTeams
-          );
+          const resolved = typeof newTeams === 'function' ? newTeams(teams) : newTeams;
+          setTeams(resolved);
+          broadcastUpdate(matches, resolved, brand);
+        }}
+        brand={brand}
+        setBrand={(newBrand) => {
+          const resolved = typeof newBrand === 'function' ? newBrand(brand) : newBrand;
+          setBrand(resolved);
+          broadcastUpdate(matches, teams, resolved);
         }}
         onFinishMatch={handleFinishMatch}
         onResetData={handleResetData}

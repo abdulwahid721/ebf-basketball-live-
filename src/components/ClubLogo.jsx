@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ClubLogo({ teamId, size = 'md', className = '' }) {
+export default function ClubLogo({ teamId, logoUrl, size = 'md', className = '' }) {
   const sizeClasses = {
     xs: 'w-6 h-6',
     sm: 'w-7 h-7',
@@ -8,6 +8,16 @@ export default function ClubLogo({ teamId, size = 'md', className = '' }) {
     lg: 'w-12 h-12',
     xl: 'w-14 h-14',
   }[size] || 'w-9 h-9';
+
+  if (logoUrl) {
+    return (
+      <img
+        src={logoUrl}
+        alt={`${teamId} logo`}
+        className={`${sizeClasses} ${className} rounded-lg object-cover bg-white border border-slate-200/80 shadow-sm shrink-0`}
+      />
+    );
+  }
 
   switch (teamId) {
     case 'gambella':

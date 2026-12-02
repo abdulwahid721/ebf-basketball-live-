@@ -107,7 +107,7 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                       </h3>
                       <div className="text-xs text-slate-400 font-semibold">{home.shortName}</div>
                     </div>
-                    <ClubLogo teamId={home.id} size="lg" />
+                    <ClubLogo teamId={home.id} logoUrl={home.logoUrl} size="lg" />
                   </div>
 
                   {/* Scoreboard Middle */}
@@ -141,7 +141,7 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                   {/* Away Team */}
                   <div className="md:col-span-3 flex items-center justify-between md:justify-start md:space-x-4">
                     <div className="order-last md:order-first">
-                      <ClubLogo teamId={away.id} size="lg" />
+                      <ClubLogo teamId={away.id} logoUrl={away.logoUrl} size="lg" />
                     </div>
                     <div>
                       <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">

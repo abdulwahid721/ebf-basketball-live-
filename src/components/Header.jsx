@@ -4,6 +4,7 @@ import { Trophy, Activity, ShieldCheck, Flame, Database, Users, Lock, LogOut } f
 export default function Header({
   activeTab,
   setActiveTab,
+  brand,
   isAdmin,
   onOpenAdminLogin,
   onLogoutAdmin,
@@ -22,7 +23,7 @@ export default function Header({
             {/* EBF Official Emblem */}
             <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm relative group">
               <img
-                src="/ebf-logo.jpg"
+                src={brand?.logoUrl || '/ebf-logo.jpg'}
                 alt="Ethiopian Basketball Federation Logo"
                 className="w-full h-full object-cover rounded-full"
               />
@@ -36,12 +37,12 @@ export default function Header({
             
             <div className="hidden sm:block">
               <div className="text-sm font-extrabold text-slate-800 tracking-tight flex items-center gap-1.5">
-                EBF BASKETBALL
+                {brand?.navTitle || 'EBF BASKETBALL'}
                 <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Live
                 </span>
               </div>
-              <div className="text-[11px] text-slate-500 font-medium">Ethiopian Basketball Federation</div>
+              <div className="text-[11px] text-slate-500 font-medium">{brand?.subtitle || 'Ethiopian Basketball Federation'}</div>
             </div>
           </div>
 
@@ -105,14 +106,14 @@ export default function Header({
                 <span className="hidden md:inline">{isDatabaseConnected ? 'Sync: Active' : 'Cloud DB'}</span>
               </button>
 
-              {/* Scorekeeper Control Button */}
+              {/* Admin / Scorekeeper Control Button */}
               <button
                 onClick={onOpenScorekeeper}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors active:scale-95"
-                title="Open Scorekeeper Controls"
+                title="Open Admin & Scorekeeper Panel"
               >
                 <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse" />
-                <span>Scorekeeper</span>
+                <span>Admin Panel</span>
               </button>
 
               {/* Exit Admin Mode */}

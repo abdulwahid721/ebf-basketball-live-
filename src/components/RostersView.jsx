@@ -12,6 +12,7 @@ export default function RostersView({ teams, onSelectTeam }) {
     (team.roster || []).map((player) => ({
       ...player,
       teamId: team.id,
+      teamLogo: team.logoUrl,
       teamName: team.name,
       teamShort: team.shortName,
     }))
@@ -108,7 +109,7 @@ export default function RostersView({ teams, onSelectTeam }) {
                   >
                     {rank}
                   </span>
-                  <ClubLogo teamId={player.teamId} size="xs" />
+                  <ClubLogo teamId={player.teamId} logoUrl={player.teamLogo} size="xs" />
                 </div>
 
                 <div className="font-extrabold text-sm sm:text-base text-white truncate">
@@ -182,7 +183,7 @@ export default function RostersView({ teams, onSelectTeam }) {
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
-                <ClubLogo teamId={team.id} size="xs" />
+                <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="xs" />
                 <span>{team.name}</span>
               </button>
             );
@@ -193,7 +194,7 @@ export default function RostersView({ teams, onSelectTeam }) {
         {selectedTeam && (
           <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-4">
-              <ClubLogo teamId={selectedTeam.id} size="lg" />
+              <ClubLogo teamId={selectedTeam.id} logoUrl={selectedTeam.logoUrl} size="lg" />
               <div>
                 <h4 className="text-lg font-black text-slate-900 leading-tight">
                   {selectedTeam.name}
