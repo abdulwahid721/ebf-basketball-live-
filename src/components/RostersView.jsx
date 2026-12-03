@@ -305,6 +305,11 @@ export default function RostersView({
                         <div className="text-[10px] text-slate-400 mt-0.5 font-semibold">
                           R{m.round || 5}
                         </div>
+                        {(m.matchDay || m.time) && (
+                          <div className="text-[9px] text-slate-400 mt-0.5 whitespace-nowrap">
+                            {m.matchDay}{m.matchDay && m.time ? ' • ' : ''}{m.time}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
