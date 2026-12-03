@@ -674,7 +674,12 @@ export default function ScorekeeperModal({
                             <button
                               key={pl.id}
                               type="button"
-                              onClick={() => updateActiveMatchField('topScorer', `${pl.name} (${Math.round(pl.ppg)} pts)`)}
+                              onClick={() => {
+                              const entry = `${pl.name} (${Math.round(pl.ppg)} pts)`;
+                              const current = (activeMatch.topScorer || '').trim();
+                              const nextVal = current ? `${current}, ${entry}` : entry;
+                              updateActiveMatchField('topScorer', nextVal);
+                            }}
                               className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-[10px] font-semibold text-slate-600 dark:text-slate-300"
                             >
                               + {pl.name}
