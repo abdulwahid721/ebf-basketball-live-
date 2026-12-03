@@ -219,7 +219,9 @@ export default function LineupsView({
           onChange={(e) => setSelectedMatchId(e.target.value)}
           className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 shadow-sm"
         >
-          {matches.map((m) => {
+          {[...matches]
+            .sort((a, b) => (Number(a.round) || 5) - (Number(b.round) || 5))
+            .map((m) => {
             const h = getTeam(m.homeTeamId);
             const a = getTeam(m.awayTeamId);
             return (

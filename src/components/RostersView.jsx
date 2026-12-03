@@ -260,9 +260,9 @@ export default function RostersView({
 
         {/* Team Schedule & Results (Played & Not Played) */}
         {selectedTeam && (() => {
-          const teamMatches = matches.filter(
-            (m) => m.homeTeamId === selectedTeam.id || m.awayTeamId === selectedTeam.id
-          );
+          const teamMatches = matches
+            .filter((m) => m.homeTeamId === selectedTeam.id || m.awayTeamId === selectedTeam.id)
+            .sort((a, b) => (Number(a.round) || 5) - (Number(b.round) || 5));
           if (teamMatches.length === 0) return null;
           return (
             <div className="space-y-2.5">

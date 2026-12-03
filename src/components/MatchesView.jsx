@@ -32,7 +32,7 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
     const roundMatch =
       roundFilter === 'ALL' ? true : Number(m.round || 5) === Number(roundFilter);
     return statusMatch && roundMatch;
-  });
+  }).sort((a, b) => (Number(a.round) || 5) - (Number(b.round) || 5));
 
   const filterLabels = {
     ALL: t.filterAll,
