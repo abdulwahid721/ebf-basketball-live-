@@ -443,11 +443,20 @@ export default function App() {
   const handleResetData = () => {
     localStorage.removeItem('ebf_teams_v1');
     localStorage.removeItem('ebf_matches_v3');
-    localStorage.removeItem('ebf_brand_v1');
-    setTeams(INITIAL_TEAMS);
+
+    // Preserve any uploaded club logos while resetting match & standings data
+    const logoByTeamId = new Map(
+      teamsRef.current
+        .filter((tm) => tm.logoUrl)
+        .map((tm) => [tm.id, tm.logoUrl])
+    );
+    const resetTeams = INITIAL_TEAMS.map((tm) =>
+      logoByTeamId.has(tm.id) ? { ...tm, logoUrl: logoByTeamId.get(tm.id) } : tm
+    );
+
+    setTeams(resetTeams);
     setMatches(INITIAL_MATCHES);
-    setBrand(DEFAULT_BRAND);
-    broadcastUpdate(INITIAL_MATCHES, INITIAL_TEAMS, DEFAULT_BRAND);
+    broadcastUpdate(INITIAL_MATCHES, resetTeams, brandRef.current);
   };
 
   return (
