@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Database, Users, LogOut, Sun, Moon, Languages } from 'lucide-react';
+import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw } from 'lucide-react';
 
 export default function Header({
   activeTab,
@@ -10,6 +10,7 @@ export default function Header({
   onToggleLang,
   isDark,
   onToggleDark,
+  onRefresh,
   isAdmin,
   onLogoutAdmin,
   onOpenScorekeeper,
@@ -110,6 +111,16 @@ export default function Header({
           >
             <Languages className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>{t.switchLangLabel}</span>
+          </button>
+
+          {/* Refresh with EBF Logo Splash */}
+          <button
+            onClick={onRefresh}
+            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700"
+            title={t.refresh}
+            aria-label={t.refresh}
+          >
+            <RefreshCw className="w-4 h-4" />
           </button>
 
           {/* Bright / Dark Toggle */}

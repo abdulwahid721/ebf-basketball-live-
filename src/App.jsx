@@ -8,6 +8,7 @@ import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
 import OfficialAuthModal from './components/OfficialAuthModal';
 import MobileBottomNav from './components/MobileBottomNav';
+import SplashLoader from './components/SplashLoader';
 import {
   INITIAL_LEAGUES,
   SEASONS,
@@ -21,6 +22,7 @@ import {
   fetchLeagueState,
   syncAllToSupabase,
   deleteMatchFromSupabase,
+  deleteTeamFromSupabase,
 } from './services/supabaseClient';
 import { TRANSLATIONS } from './i18n/translations';
 
@@ -83,6 +85,7 @@ export default function App() {
   const [isScorekeeperOpen, setIsScorekeeperOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDbSettingsOpen, setIsDbSettingsOpen] = useState(false);
+  const [isSplashVisible, setIsSplashVisible] = useState(true);
   const dbSaveTimerRef = useRef(null);
   const channelRef = useRef(null);
   const teamsRef = useRef(teams);
@@ -397,8 +400,32 @@ export default function App() {
     broadcastUpdate(updatedMatches, updatedTeams);
   };
 
+  // Hide initial EBF splash loader smoothly after mount
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSplashVisible(false), 750);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleRefreshPage = async () => {
+    setIsSplashVisible(true);
+    const client = getSupabase();
+    if (client) {
+      try {
+        const cloudData = await fetchLeagueState(client);
+        if (cloudData.teams) setTeams(cloudData.teams);
+        if (cloudData.matches) setMatches(cloudData.matches);
+        if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
+          setBrand((prev) => ({ ...prev, ...cloudData.brand }));
+        }
+      } catch (err) {
+        console.warn('Refresh fetch error:', err?.message);
+      }
+    }
+    setTimeout(() => setIsSplashVisible(false), 650);
+  };
+
   const handleDeleteMatch = (matchId) => {
-    const updated = matches.filter((m) => m.id !== matchId);
+    const updated = matchesRef.current.filter((m) => m.id !== matchId);
     setMatches(updated);
     const client = getSupabase();
     if (client) {
@@ -409,7 +436,25 @@ export default function App() {
         channelRef.current.send({
           type: 'broadcast',
           event: 'score_update',
-          payload: { matches: updated, teams, brand },
+          payload: { matches: updated, syncPing: Date.now() },
+        });
+      }
+    }
+  };
+
+  const handleDeleteTeam = (teamId) => {
+    const updated = teamsRef.current.filter((t) => t.id !== teamId);
+    setTeams(updated);
+    const client = getSupabase();
+    if (client) {
+      deleteTeamFromSupabase(client, teamId).catch((err) =>
+        console.warn('Supabase delete team failed:', err?.message)
+      );
+      if (channelRef.current) {
+        channelRef.current.send({
+          type: 'broadcast',
+          event: 'score_update',
+          payload: { syncPing: Date.now() },
         });
       }
     }
@@ -428,6 +473,14 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] transition-colors">
       
+      {/* Branded EBF Splash / Refresh Screen */}
+      <SplashLoader
+        visible={isSplashVisible}
+        logoUrl={brand?.logoUrl}
+        title={lang === 'am' && brand?.navTitle === 'EBF BASKETBALL' ? t.navTitleDefault : brand?.navTitle}
+        subtitle={lang === 'am' && brand?.subtitle === 'Ethiopian Basketball Federation' ? t.leagueSubtitleDefault : brand?.subtitle}
+      />
+
       {/* App Header */}
       <Header
         activeTab={activeTab}
@@ -438,6 +491,7 @@ export default function App() {
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'am' : 'en'))}
         isDark={isDark}
         onToggleDark={() => setIsDark((prev) => !prev)}
+        onRefresh={handleRefreshPage}
         isAdmin={isAdmin}
         onLogoutAdmin={handleLogoutAdmin}
         onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
@@ -543,6 +597,7 @@ export default function App() {
         }}
         onFinishMatch={handleFinishMatch}
         onDeleteMatch={handleDeleteMatch}
+        onDeleteTeam={handleDeleteTeam}
         onResetData={handleResetData}
         adminEmail={adminUser?.email}
         onLogoutAdmin={handleLogoutAdmin}

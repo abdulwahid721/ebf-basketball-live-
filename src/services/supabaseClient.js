@@ -116,25 +116,42 @@ const matchToRow = (match) => ({
   home_score: match.homeScore ?? 0,
   away_score: match.awayScore ?? 0,
   quarters: match.quarters || null,
-  top_performers: match.topPerformers || null,
+  top_performers: {
+    topScorer: match.topScorer || '',
+    performers: Array.isArray(match.topPerformers) ? match.topPerformers : [],
+  },
   updated_at: new Date().toISOString(),
 });
 
-const rowToMatch = (row) => ({
-  id: row.id,
-  round: row.round ?? 5,
-  status: row.status || 'UPCOMING',
-  quarter: row.quarter || undefined,
-  timeRemaining: row.time_remaining || undefined,
-  time: row.time_label || undefined,
-  venue: row.venue || '',
-  homeTeamId: row.home_team_id,
-  awayTeamId: row.away_team_id,
-  homeScore: row.home_score ?? 0,
-  awayScore: row.away_score ?? 0,
-  quarters: row.quarters || undefined,
-  topPerformers: row.top_performers || undefined,
-});
+const rowToMatch = (row) => {
+  const rawTop = row.top_performers;
+  const topScorer =
+    rawTop && !Array.isArray(rawTop) && typeof rawTop === 'object'
+      ? rawTop.topScorer || ''
+      : '';
+  const topPerformers = Array.isArray(rawTop)
+    ? rawTop
+    : rawTop && Array.isArray(rawTop.performers)
+    ? rawTop.performers
+    : undefined;
+
+  return {
+    id: row.id,
+    round: row.round ?? 5,
+    status: row.status || 'UPCOMING',
+    quarter: row.quarter || undefined,
+    timeRemaining: row.time_remaining || undefined,
+    time: row.time_label || undefined,
+    venue: row.venue || '',
+    homeTeamId: row.home_team_id,
+    awayTeamId: row.away_team_id,
+    homeScore: row.home_score ?? 0,
+    awayScore: row.away_score ?? 0,
+    quarters: row.quarters || undefined,
+    topScorer: topScorer || undefined,
+    topPerformers,
+  };
+};
 
 export async function fetchLeagueState(client) {
   const [teamsRes, matchesRes, settingsRes] = await Promise.all([
@@ -183,6 +200,12 @@ export async function syncAllToSupabase(client, { teams, matches, brand }) {
 export async function deleteMatchFromSupabase(client, matchId) {
   if (!client || !matchId) return;
   const { error } = await client.from('matches').delete().eq('id', matchId);
+  if (error) throw error;
+}
+
+export async function deleteTeamFromSupabase(client, teamId) {
+  if (!client || !teamId) return;
+  const { error } = await client.from('teams').delete().eq('id', teamId);
   if (error) throw error;
 }
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, ChevronRight } from 'lucide-react';
+import { MapPin, ChevronRight, Award } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
@@ -52,7 +52,7 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
         </div>
 
         <div className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
-          {filteredMatches.length} {t.matchesCount} • {t.round} 5
+          {filteredMatches.length} {t.matchesCount}
         </div>
       </div>
 
@@ -102,6 +102,10 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                       {match.quarter} • {match.timeRemaining}
                     </span>
                   )}
+
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
+                    • {t.round} {match.round || 5}
+                  </span>
                 </div>
 
                 <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
@@ -205,6 +209,19 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                         </tbody>
                       </table>
                     </div>
+                  </div>
+                )}
+
+                {/* Top Scorer Banner (when set by Admin / Scorekeeper) */}
+                {match.topScorer && (
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center sm:justify-start gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-bold">
+                      <Award className="w-3.5 h-3.5" />
+                      <span>{t.topScorerLabel}:</span>
+                    </span>
+                    <span className="font-extrabold text-slate-800 dark:text-slate-100">
+                      {match.topScorer}
+                    </span>
                   </div>
                 )}
 

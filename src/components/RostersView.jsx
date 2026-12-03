@@ -108,15 +108,30 @@ export default function RostersView({ teams, t, lang }) {
                   <ClubLogo teamId={player.teamId} logoUrl={player.teamLogo} size="xs" />
                 </div>
 
-                <div className="font-extrabold text-sm sm:text-base text-white truncate">
-                  {player.name}
-                </div>
-                <div className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5">
-                  <span>#{player.num}</span>
-                  <span>•</span>
-                  <span>{player.pos}</span>
-                  <span>•</span>
-                  <span className="text-slate-300">{player.teamShort}</span>
+                <div className="flex items-center gap-3 mb-2">
+                  {player.photoUrl ? (
+                    <img
+                      src={player.photoUrl}
+                      alt={player.name}
+                      className="w-10 h-10 rounded-full object-cover border border-slate-600 shrink-0 bg-slate-700"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center font-extrabold text-xs text-slate-200 shrink-0">
+                      #{player.num}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-sm text-white truncate">
+                      {player.name}
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-semibold flex items-center gap-1 mt-0.5">
+                      <span>#{player.num}</span>
+                      <span>•</span>
+                      <span>{player.pos}</span>
+                      <span>•</span>
+                      <span className="text-slate-300">{player.teamShort}</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-700/50 flex items-baseline justify-between">
@@ -240,8 +255,23 @@ export default function RostersView({ teams, t, lang }) {
                     </span>
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-slate-900 dark:text-slate-100">{player.name}</div>
-                    <div className="text-[11px] text-slate-400 dark:text-slate-500">{getTeamDisplayName(selectedTeam, lang)}</div>
+                    <div className="flex items-center space-x-3">
+                      {player.photoUrl ? (
+                        <img
+                          src={player.photoUrl}
+                          alt={player.name}
+                          className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-xs text-slate-500 dark:text-slate-300 shrink-0">
+                          {player.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 dark:text-slate-100 truncate">{player.name}</div>
+                        <div className="text-[11px] text-slate-400 dark:text-slate-500 truncate">{getTeamDisplayName(selectedTeam, lang)}</div>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-3.5 px-3 text-center">
                     <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[10px]">

@@ -14,9 +14,12 @@ import {
   MapPin,
   Clock,
   Trash2,
+  Users,
+  Award,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import ClubLogo from './ClubLogo';
+import TeamsPlayersAdminTab from './admin/TeamsPlayersAdminTab';
 import { resizeImageFile } from '../utils/imageResize';
 
 const QUICK_VENUES = [
@@ -41,6 +44,7 @@ export default function ScorekeeperModal({
   setBrand,
   onFinishMatch,
   onDeleteMatch,
+  onDeleteTeam,
   onResetData,
   adminEmail,
   onLogoutAdmin,
@@ -49,7 +53,8 @@ export default function ScorekeeperModal({
 }) {
   if (!isOpen) return null;
 
-  const [adminTab, setAdminTab] = useState('matches'); // 'matches' | 'branding'
+  const [adminTab, setAdminTab] = useState('matches'); // 'matches' | 'teams' | 'branding'
+  const [matchFilter, setMatchFilter] = useState('ALL');
   const [selectedMatchId, setSelectedMatchId] = useState(matches[0]?.id || '');
   const [showAddMatchForm, setShowAddMatchForm] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -244,28 +249,39 @@ export default function ScorekeeperModal({
         </div>
 
         {/* Admin Mode Switcher Tabs */}
-        <div className="mt-4 flex space-x-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <div className="mt-4 flex space-x-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
           <button
             onClick={() => setAdminTab('matches')}
-            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+            className={`flex-1 py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               adminTab === 'matches'
                 ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
-            <span>Matches & Venue</span>
+            <span>Matches</span>
+          </button>
+          <button
+            onClick={() => setAdminTab('teams')}
+            className={`flex-1 py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+              adminTab === 'teams'
+                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Teams &amp; Players</span>
           </button>
           <button
             onClick={() => setAdminTab('branding')}
-            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+            className={`flex-1 py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               adminTab === 'branding'
                 ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <ImageIcon className="w-3.5 h-3.5" />
-            <span>Logos & Branding</span>
+            <span>EBF Logo</span>
           </button>
         </div>
 
@@ -407,8 +423,27 @@ export default function ScorekeeperModal({
                 ))}
               </datalist>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {matches.map((m) => {
+              <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-2.5 overflow-x-auto no-scrollbar">
+                {['ALL', 'LIVE', 'FINISHED', 'UPCOMING'].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setMatchFilter(f)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
+                      matchFilter === f
+                        ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+                    }`}
+                  >
+                    {f} ({f === 'ALL' ? matches.length : matches.filter((m) => m.status === f).length})
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5">
+                {matches
+                  .filter((m) => matchFilter === 'ALL' || m.status === matchFilter)
+                  .map((m) => {
                   const h = teams.find((t) => t.id === m.homeTeamId);
                   const a = teams.find((t) => t.id === m.awayTeamId);
                   const isSelected = m.id === activeMatch?.id;
@@ -424,7 +459,7 @@ export default function ScorekeeperModal({
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-100 min-w-0 pr-2">
-                        <div>{h?.shortName} vs {a?.shortName}</div>
+                        <div>{h?.shortName || '?'} vs {a?.shortName || '?'} <span className="text-[10px] text-slate-400 font-semibold">• R{m.round || 5}</span></div>
                         <div className="text-[10px] text-slate-400 dark:text-slate-500 font-medium mt-0.5 truncate">
                           {m.homeScore} - {m.awayScore} • {m.venue}
                         </div>
@@ -493,11 +528,49 @@ export default function ScorekeeperModal({
                   </div>
                 </div>
 
-                {/* Edit Match Venue / Place, Time & Clock */}
+                {/* Edit Match Venue / Place, Time, Teams & Top Scorer */}
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                   <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>Edit Match Place (Venue) &amp; Time</span>
+                    <span>Edit Match Details, Place &amp; Top Scorer</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Home Team</label>
+                      <select
+                        value={activeMatch.homeTeamId}
+                        onChange={(e) => updateActiveMatchField('homeTeamId', e.target.value)}
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      >
+                        {teams.map((t) => (
+                          <option key={t.id} value={t.id}>{t.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Away Team</label>
+                      <select
+                        value={activeMatch.awayTeamId}
+                        onChange={(e) => updateActiveMatchField('awayTeamId', e.target.value)}
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      >
+                        {teams.map((t) => (
+                          <option key={t.id} value={t.id}>{t.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Round</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={20}
+                        value={activeMatch.round || 5}
+                        onChange={(e) => updateActiveMatchField('round', Number(e.target.value) || 5)}
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -542,6 +615,35 @@ export default function ScorekeeperModal({
                         />
                       </div>
                     </div>
+                  </div>
+
+                  {/* Top Scorer Editor + Quick-Pick Players */}
+                  <div className="pt-1 space-y-1.5">
+                    <label className="block text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                      <Award className="w-3 h-3" />
+                      <span>Match Top Scorer</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={activeMatch.topScorer || ''}
+                      onChange={(e) => updateActiveMatchField('topScorer', e.target.value)}
+                      placeholder="e.g. Ochalla Cham (26 pts)"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                    {((home?.roster?.length || 0) > 0 || (away?.roster?.length || 0) > 0) && (
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {[...(home?.roster || []).slice(0, 3), ...(away?.roster || []).slice(0, 3)].map((pl) => (
+                          <button
+                            key={pl.id}
+                            type="button"
+                            onClick={() => updateActiveMatchField('topScorer', `${pl.name} (${Math.round(pl.ppg)} pts)`)}
+                            className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-[10px] font-semibold text-slate-600 dark:text-slate-300"
+                          >
+                            + {pl.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -623,6 +725,13 @@ export default function ScorekeeperModal({
               </div>
             )}
           </>
+        ) : adminTab === 'teams' ? (
+          <TeamsPlayersAdminTab
+            teams={teams}
+            setTeams={setTeams}
+            onDeleteTeam={onDeleteTeam}
+            showFeedback={showFeedback}
+          />
         ) : (
           /* Logos & Branding Tab */
           <div className="mt-5 space-y-6">
@@ -708,75 +817,6 @@ export default function ScorekeeperModal({
                     className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
-              </div>
-            </div>
-
-            {/* Club Logos & Names */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Club Logos &amp; Names ({teams.length} Teams)
-                </h3>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                  Syncs across Standings, Matches &amp; Rosters
-                </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {teams.map((team) => (
-                  <div
-                    key={team.id}
-                    className="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center space-x-3 flex-1 min-w-0">
-                      <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="md" />
-                      <div className="flex-1 grid grid-cols-3 gap-2 min-w-0">
-                        <input
-                          type="text"
-                          value={team.name}
-                          onChange={(e) => updateTeamField(team.id, 'name', e.target.value)}
-                          className="col-span-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          title="Club Name"
-                        />
-                        <input
-                          type="text"
-                          maxLength={5}
-                          value={team.shortName}
-                          onChange={(e) => updateTeamField(team.id, 'shortName', e.target.value.toUpperCase())}
-                          className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 text-center uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          title="Short Code"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center space-x-2 shrink-0">
-                      <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 text-blue-700 dark:text-blue-300 text-xs font-bold transition-colors">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Upload</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => handleTeamLogoUpload(team.id, e)}
-                          className="hidden"
-                        />
-                      </label>
-
-                      {team.logoUrl && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            updateTeamField(team.id, 'logoUrl', '');
-                            showFeedback('success', `${team.name} logo reset to built-in crest.`);
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 text-xs font-bold transition-colors"
-                          title="Reset to built-in club crest"
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
 
