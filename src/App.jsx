@@ -503,15 +503,18 @@ export default function App() {
     localStorage.removeItem('ebf_teams_v1');
     localStorage.removeItem('ebf_matches_v3');
 
-    // Preserve any uploaded club logos while resetting match & standings data
-    const logoByTeamId = new Map(
-      teamsRef.current
-        .filter((tm) => tm.logoUrl)
-        .map((tm) => [tm.id, tm.logoUrl])
-    );
-    const resetTeams = INITIAL_TEAMS.map((tm) =>
-      logoByTeamId.has(tm.id) ? { ...tm, logoUrl: logoByTeamId.get(tm.id) } : tm
-    );
+    // Preserve all clubs (Men's, Women's, U-20 Youth), logos, and rosters while resetting standings stats to 0
+    const resetTeams = teamsRef.current.map((tm) => ({
+      ...tm,
+      gp: 0,
+      w: 0,
+      l: 0,
+      pf: 0,
+      pa: 0,
+      pd: 0,
+      form: [],
+      pts: 0,
+    }));
 
     setTeams(resetTeams);
     setMatches(INITIAL_MATCHES);
