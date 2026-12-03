@@ -149,7 +149,7 @@ export default function RostersView({
 
                   <div className="min-w-0">
                     <div className="font-extrabold text-sm sm:text-base text-white truncate">
-                      {player.name}
+                      {lang === 'am' ? (player.nameAm || player.name) : (player.name || player.nameAm)}
                     </div>
                     <div className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5">
                       <ClubLogo teamId={player.teamId} logoUrl={player.teamLogo} size="xs" />
@@ -289,7 +289,7 @@ export default function RostersView({
                         #{player.num}
                       </span>
                       <span className="font-extrabold text-base text-slate-900 dark:text-slate-100 truncate">
-                        {player.name}
+                        {lang === 'am' ? (player.nameAm || player.name) : (player.name || player.nameAm)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1 text-xs text-slate-500 dark:text-slate-400 font-semibold">

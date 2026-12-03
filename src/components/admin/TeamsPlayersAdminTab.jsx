@@ -26,6 +26,7 @@ export default function TeamsPlayersAdminTab({
   // Add Player state
   const [newPlayerNum, setNewPlayerNum] = useState('10');
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [newPlayerNameAm, setNewPlayerNameAm] = useState('');
   const [newPlayerPos, setNewPlayerPos] = useState('PG');
   const [newPlayerHeight, setNewPlayerHeight] = useState('1.88m');
   const [newPlayerPpg, setNewPlayerPpg] = useState('10.0');
@@ -137,6 +138,7 @@ export default function TeamsPlayersAdminTab({
       id: `p-${Date.now().toString(36)}`,
       num: Number(newPlayerNum) || 0,
       name: cleanName,
+      nameAm: newPlayerNameAm.trim(),
       pos: newPlayerPos,
       height: newPlayerHeight.trim() || '1.90m',
       ppg: Number(newPlayerPpg) || 0,
@@ -152,6 +154,7 @@ export default function TeamsPlayersAdminTab({
       )
     );
     setNewPlayerName('');
+    setNewPlayerNameAm('');
     setNewPlayerPhoto('');
     setShowAddPlayerForm(false);
     showFeedback('success', `Added ${cleanName} to ${selectedTeam.name}`);
@@ -445,12 +448,22 @@ export default function TeamsPlayersAdminTab({
                     />
                   </div>
                   <div className="col-span-3">
-                    <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Player Name</label>
+                    <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Player Name (EN)</label>
                     <input
                       type="text"
                       placeholder="Full Name"
                       value={newPlayerName}
                       onChange={(e) => setNewPlayerName(e.target.value)}
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"
+                    />
+                  </div>
+                  <div className="col-span-3">
+                    <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">ስም (Amharic)</label>
+                    <input
+                      type="text"
+                      placeholder="በአማርኛ (Optional)"
+                      value={newPlayerNameAm}
+                      onChange={(e) => setNewPlayerNameAm(e.target.value)}
                       className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"
                     />
                   </div>
