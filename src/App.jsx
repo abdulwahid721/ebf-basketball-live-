@@ -380,12 +380,12 @@ export default function App() {
   };
 
   const leagueTeams = useMemo(
-    () => teams.filter((t) => (t.leagueId || 'mens') === selectedLeague.id),
+    () => teams.filter((t) => (t.leagueId || 'men') === selectedLeague.id),
     [teams, selectedLeague.id]
   );
 
   const leagueMatches = useMemo(
-    () => matches.filter((m) => (m.leagueId || 'mens') === selectedLeague.id),
+    () => matches.filter((m) => (m.leagueId || 'men') === selectedLeague.id),
     [matches, selectedLeague.id]
   );
 
