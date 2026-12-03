@@ -78,11 +78,20 @@ export default function App() {
 
   const [isDatabaseConnected, setIsDatabaseConnected] = useState(false);
   const [dbConfigVersion, setDbConfigVersion] = useState(0);
+  const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
+  const [syncError, setSyncError] = useState('');
   const [isScorekeeperOpen, setIsScorekeeperOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDbSettingsOpen, setIsDbSettingsOpen] = useState(false);
   const dbSaveTimerRef = useRef(null);
   const channelRef = useRef(null);
+  const teamsRef = useRef(teams);
+  const matchesRef = useRef(matches);
+  const brandRef = useRef(brand);
+
+  useEffect(() => { teamsRef.current = teams; }, [teams]);
+  useEffect(() => { matchesRef.current = matches; }, [matches]);
+  useEffect(() => { brandRef.current = brand; }, [brand]);
   
   // Authenticated Official Admin State (via Supabase Auth, strictly hidden from public fan view)
   const [adminUser, setAdminUser] = useState(null);
@@ -186,8 +195,7 @@ export default function App() {
       .on('broadcast', { event: 'score_update' }, (msg) => {
         const data = msg?.payload || msg;
         if (data?.matches) setMatches(data.matches);
-        if (data?.teams) setTeams(data.teams);
-        if (data?.brand) setBrand(data.brand);
+        if (data?.syncPing) loadInitialFromCloud();
       })
       .on(
         'postgres_changes',
@@ -212,39 +220,92 @@ export default function App() {
 
     channelRef.current = channel;
 
+    // Auto-refresh on tab focus / visibility return & every 6s while visible (ensures fan portal always updates even if mobile WebSocket slept)
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        loadInitialFromCloud();
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadInitialFromCloud();
+      }
+    }, 6000);
+
+    // Cross-tab instant sync on same device via localStorage events
+    const handleStorageSync = (e) => {
+      try {
+        if (e.key === 'ebf_matches_v1' && e.newValue) {
+          setMatches(JSON.parse(e.newValue));
+        } else if (e.key === 'ebf_teams_v1' && e.newValue) {
+          setTeams(JSON.parse(e.newValue));
+        } else if (e.key === 'ebf_brand_v1' && e.newValue) {
+          setBrand((prev) => ({ ...prev, ...JSON.parse(e.newValue) }));
+        }
+      } catch {
+        // Ignore malformed storage values
+      }
+    };
+    window.addEventListener('storage', handleStorageSync);
+
     return () => {
       isCancelled = true;
       channelRef.current = null;
+      clearInterval(pollInterval);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('storage', handleStorageSync);
       authListener?.subscription?.unsubscribe();
       client.removeChannel(channel);
     };
   }, [dbConfigVersion]);
 
-  // Broadcast live & persist to Supabase Postgres (debounced)
-  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brand) => {
+  // Broadcast live & persist to Supabase Postgres
+  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brandRef.current) => {
     const client = getSupabase();
     if (!client) return;
 
-    if (channelRef.current) {
+    // Send lightweight match-only broadcast for instant live score ticks
+    if (channelRef.current && updatedMatches) {
       channelRef.current.send({
         type: 'broadcast',
         event: 'score_update',
         payload: {
           matches: updatedMatches,
-          teams: updatedTeams,
-          brand: updatedBrand,
+          ts: Date.now(),
         },
       });
     }
 
+    setSyncStatus('saving');
+    setSyncError('');
+
     if (dbSaveTimerRef.current) clearTimeout(dbSaveTimerRef.current);
-    dbSaveTimerRef.current = setTimeout(() => {
-      syncAllToSupabase(client, {
-        teams: updatedTeams,
-        matches: updatedMatches,
-        brand: updatedBrand,
-      }).catch((err) => console.warn('Supabase sync failed:', err?.message));
-    }, 400);
+    dbSaveTimerRef.current = setTimeout(async () => {
+      try {
+        await syncAllToSupabase(client, {
+          teams: updatedTeams,
+          matches: updatedMatches,
+          brand: updatedBrand,
+        });
+        setSyncStatus('saved');
+        // Notify connected fans to pull fresh DB state (teams/logos/matches)
+        if (channelRef.current) {
+          channelRef.current.send({
+            type: 'broadcast',
+            event: 'score_update',
+            payload: { syncPing: Date.now() },
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase sync failed:', err?.message);
+        setSyncStatus('error');
+        setSyncError(err?.message || 'Failed to save changes to Supabase.');
+      }
+    }, 250);
   };
 
   const isLiveMatchActive = matches.some((m) => m.status === 'LIVE');
@@ -269,7 +330,7 @@ export default function App() {
           quarters: newQuarters,
         };
       });
-      broadcastUpdate(updated, teams);
+      broadcastUpdate(updated, teamsRef.current, brandRef.current);
       return updated;
     });
   };
@@ -458,27 +519,35 @@ export default function App() {
         onClose={() => setIsScorekeeperOpen(false)}
         matches={matches}
         setMatches={(newMatches) => {
-          const resolved = typeof newMatches === 'function' ? newMatches(matches) : newMatches;
-          setMatches(resolved);
-          broadcastUpdate(resolved, teams, brand);
+          setMatches((prev) => {
+            const resolved = typeof newMatches === 'function' ? newMatches(prev) : newMatches;
+            broadcastUpdate(resolved, teamsRef.current, brandRef.current);
+            return resolved;
+          });
         }}
         teams={teams}
         setTeams={(newTeams) => {
-          const resolved = typeof newTeams === 'function' ? newTeams(teams) : newTeams;
-          setTeams(resolved);
-          broadcastUpdate(matches, resolved, brand);
+          setTeams((prev) => {
+            const resolved = typeof newTeams === 'function' ? newTeams(prev) : newTeams;
+            broadcastUpdate(matchesRef.current, resolved, brandRef.current);
+            return resolved;
+          });
         }}
         brand={brand}
         setBrand={(newBrand) => {
-          const resolved = typeof newBrand === 'function' ? newBrand(brand) : newBrand;
-          setBrand(resolved);
-          broadcastUpdate(matches, teams, resolved);
+          setBrand((prev) => {
+            const resolved = typeof newBrand === 'function' ? newBrand(prev) : newBrand;
+            broadcastUpdate(matchesRef.current, teamsRef.current, resolved);
+            return resolved;
+          });
         }}
         onFinishMatch={handleFinishMatch}
         onDeleteMatch={handleDeleteMatch}
         onResetData={handleResetData}
         adminEmail={adminUser?.email}
         onLogoutAdmin={handleLogoutAdmin}
+        syncStatus={syncStatus}
+        syncError={syncError}
       />
 
       <ShareModal

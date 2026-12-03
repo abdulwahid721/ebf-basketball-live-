@@ -44,6 +44,8 @@ export default function ScorekeeperModal({
   onResetData,
   adminEmail,
   onLogoutAdmin,
+  syncStatus = 'idle',
+  syncError = '',
 }) {
   if (!isOpen) return null;
 
@@ -202,18 +204,40 @@ export default function ScorekeeperModal({
       <div className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[92vh] sm:max-h-[90vh] overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-2">
           <div>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-              EBF Admin & Scorekeeper Panel
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                EBF Admin &amp; Scorekeeper Panel
+              </h2>
+              {syncStatus === 'saving' && (
+                <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
+                  Saving...
+                </span>
+              )}
+              {syncStatus === 'saved' && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                  Saved to Cloud ✓
+                </span>
+              )}
+              {syncStatus === 'error' && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-bold">
+                  Sync Error
+                </span>
+              )}
+            </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Add matches, edit venues & live scores, or customize club & league logos
+              Add matches, edit venues &amp; live scores, or customize club &amp; league logos
             </p>
+            {syncStatus === 'error' && syncError && (
+              <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1">
+                {syncError}
+              </p>
+            )}
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
