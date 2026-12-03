@@ -69,15 +69,15 @@ export function NewsView({ news = [], t, lang = 'en' }) {
             return (
               <article
                 key={item.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                className="group bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
               >
                 <div className="flex flex-col md:flex-row">
                   {item.image && (
-                    <div className="md:w-72 lg:w-80 shrink-0 bg-slate-100 dark:bg-slate-800">
+                    <div className="md:w-72 lg:w-80 shrink-0 bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <img
                         src={item.image}
-                        alt={item.title}
-                        className="w-full h-48 md:h-full object-cover"
+                        alt={displayTitle}
+                        className="w-full h-48 md:h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
                   )}
