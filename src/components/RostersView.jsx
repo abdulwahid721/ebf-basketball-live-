@@ -5,6 +5,7 @@ import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
 export default function RostersView({
   teams,
+  matches = [],
   t,
   lang,
   selectedTeamId: controlledTeamId,
@@ -256,6 +257,62 @@ export default function RostersView({
             </div>
           </div>
         )}
+
+        {/* Team Schedule & Results (Played & Not Played) */}
+        {selectedTeam && (() => {
+          const teamMatches = matches.filter(
+            (m) => m.homeTeamId === selectedTeam.id || m.awayTeamId === selectedTeam.id
+          );
+          if (teamMatches.length === 0) return null;
+          return (
+            <div className="space-y-2.5">
+              <div className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {getTeamDisplayName(selectedTeam, lang)} • {t.matches} ({teamMatches.length})
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {teamMatches.map((m) => {
+                  const h = teams.find((tm) => tm.id === m.homeTeamId);
+                  const a = teams.find((tm) => tm.id === m.awayTeamId);
+                  const isLive = m.status === 'LIVE';
+                  const isUpcoming = m.status === 'UPCOMING';
+                  return (
+                    <div
+                      key={m.id}
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2 font-bold text-slate-800 dark:text-slate-100">
+                          <span className="truncate">{getTeamDisplayName(h, lang) || m.homeTeamId}</span>
+                          <span className="font-black tabular-nums">{isUpcoming ? '-' : m.homeScore}</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 font-bold text-slate-800 dark:text-slate-100">
+                          <span className="truncate">{getTeamDisplayName(a, lang) || m.awayTeamId}</span>
+                          <span className="font-black tabular-nums">{isUpcoming ? '-' : m.awayScore}</span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 pl-2 border-l border-slate-200 dark:border-slate-700">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
+                            isLive
+                              ? 'bg-[#C8102E] text-white'
+                              : isUpcoming
+                              ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                              : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {isLive ? t.live : isUpcoming ? t.filterUpcoming : t.finalBadge}
+                        </span>
+                        <div className="text-[10px] text-slate-400 mt-0.5 font-semibold">
+                          R{m.round || 5}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Vertical Stack of Beautiful Player Cards */}
         <div className="flex flex-col gap-3">

@@ -667,6 +667,7 @@ export default function App() {
         ) : (
           <RostersView
             teams={fullStandingsTeams}
+            matches={leagueMatches}
             t={t}
             lang={lang}
             selectedTeamId={selectedRosterTeamId}
