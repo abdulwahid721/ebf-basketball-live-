@@ -20,7 +20,12 @@ let cachedConfigKey = '';
 
 export const saveSupabaseConfig = (url, key) => {
   if (url && key) {
-    localStorage.setItem('ebf_supabase_url', url.trim());
+    // Strip trailing /rest/v1 or slashes if user pasted the Data API endpoint URL
+    const cleanUrl = url
+      .trim()
+      .replace(/\/rest\/v1\/?$/i, '')
+      .replace(/\/+$/, '');
+    localStorage.setItem('ebf_supabase_url', cleanUrl);
     localStorage.setItem('ebf_supabase_key', key.trim());
   } else {
     localStorage.removeItem('ebf_supabase_url');
@@ -224,7 +229,11 @@ create table if not exists public.app_settings (
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 4. Enable Strict Row Level Security (Public Read, Authenticated Admin Write Only)
+-- 4. Grant Table Permissions + Enable Strict Row Level Security
+grant usage on schema public to anon, authenticated;
+grant select on public.teams, public.matches, public.app_settings to anon, authenticated;
+grant insert, update, delete on public.teams, public.matches, public.app_settings to authenticated;
+
 alter table public.teams enable row level security;
 alter table public.matches enable row level security;
 alter table public.app_settings enable row level security;

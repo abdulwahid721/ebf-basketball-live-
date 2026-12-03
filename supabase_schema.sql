@@ -49,7 +49,11 @@ create table if not exists public.app_settings (
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 4. Enable Strict Row Level Security (Public Read, Authenticated Admin Write Only)
+-- 4. Grant Table Permissions + Enable Strict Row Level Security
+grant usage on schema public to anon, authenticated;
+grant select on public.teams, public.matches, public.app_settings to anon, authenticated;
+grant insert, update, delete on public.teams, public.matches, public.app_settings to authenticated;
+
 alter table public.teams enable row level security;
 alter table public.matches enable row level security;
 alter table public.app_settings enable row level security;
