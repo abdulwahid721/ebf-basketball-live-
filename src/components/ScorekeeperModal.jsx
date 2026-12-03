@@ -641,34 +641,36 @@ export default function ScorekeeperModal({
                     </div>
                   </div>
 
-                  {/* Top Scorer Editor + Quick-Pick Players */}
-                  <div className="pt-1 space-y-1.5">
-                    <label className="block text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                      <Award className="w-3 h-3" />
-                      <span>Match Top Scorer</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={activeMatch.topScorer || ''}
-                      onChange={(e) => updateActiveMatchField('topScorer', e.target.value)}
-                      placeholder="e.g. Ochalla Cham (26 pts)"
-                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    />
-                    {((home?.roster?.length || 0) > 0 || (away?.roster?.length || 0) > 0) && (
-                      <div className="flex flex-wrap gap-1 pt-0.5">
-                        {[...(home?.roster || []).slice(0, 3), ...(away?.roster || []).slice(0, 3)].map((pl) => (
-                          <button
-                            key={pl.id}
-                            type="button"
-                            onClick={() => updateActiveMatchField('topScorer', `${pl.name} (${Math.round(pl.ppg)} pts)`)}
-                            className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-[10px] font-semibold text-slate-600 dark:text-slate-300"
-                          >
-                            + {pl.name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  {/* Top Scorer Editor + Quick-Pick Players (hidden for UPCOMING matches) */}
+                  {activeMatch.status !== 'UPCOMING' && (
+                    <div className="pt-1 space-y-1.5">
+                      <label className="block text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <Award className="w-3 h-3" />
+                        <span>Match Top Scorer</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={activeMatch.topScorer || ''}
+                        onChange={(e) => updateActiveMatchField('topScorer', e.target.value)}
+                        placeholder="e.g. Ochalla Cham (26 pts)"
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                      {((home?.roster?.length || 0) > 0 || (away?.roster?.length || 0) > 0) && (
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {[...(home?.roster || []).slice(0, 3), ...(away?.roster || []).slice(0, 3)].map((pl) => (
+                            <button
+                              key={pl.id}
+                              type="button"
+                              onClick={() => updateActiveMatchField('topScorer', `${pl.name} (${Math.round(pl.ppg)} pts)`)}
+                              className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-[10px] font-semibold text-slate-600 dark:text-slate-300"
+                            >
+                              + {pl.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Quarter & Status Quick Controls */}

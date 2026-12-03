@@ -247,8 +247,8 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                   </div>
                 )}
 
-                {/* Top Scorer Banner (when set by Admin / Scorekeeper) */}
-                {match.topScorer && (
+                {/* Top Scorer Banner (only shown for LIVE and FINISHED matches) */}
+                {match.status !== 'UPCOMING' && match.topScorer && (
                   <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center sm:justify-start gap-2 text-xs">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-bold">
                       <Award className="w-3.5 h-3.5" />
