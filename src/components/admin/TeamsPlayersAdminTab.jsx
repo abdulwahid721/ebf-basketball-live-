@@ -226,7 +226,7 @@ export default function TeamsPlayersAdminTab({
               >
                 <option value="men">Men&apos;s League</option>
                 <option value="women">Women&apos;s League</option>
-                <option value="youth">Youth League</option>
+                <option value="u20">U-20 Youth League</option>
               </select>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
