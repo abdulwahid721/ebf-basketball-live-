@@ -320,6 +320,28 @@ export default function RostersView({
                     <div className="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">{player.spg}</div>
                     <div className="text-[9px] font-bold uppercase text-slate-400">SPG</div>
                   </div>
+                  {(player.bpg !== undefined || player.fgPct !== undefined || player.ftPct !== undefined) && (
+                    <>
+                      {player.bpg !== undefined && (
+                        <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 px-3 py-2 text-center">
+                          <div className="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">{player.bpg}</div>
+                          <div className="text-[9px] font-bold uppercase text-slate-400">BPG</div>
+                        </div>
+                      )}
+                      {player.fgPct !== undefined && (
+                        <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 px-3 py-2 text-center">
+                          <div className="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">{player.fgPct}%</div>
+                          <div className="text-[9px] font-bold uppercase text-slate-400">FG%</div>
+                        </div>
+                      )}
+                      {player.ftPct !== undefined && (
+                        <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 px-3 py-2 text-center">
+                          <div className="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">{player.ftPct}%</div>
+                          <div className="text-[9px] font-bold uppercase text-slate-400">FT%</div>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
             ))

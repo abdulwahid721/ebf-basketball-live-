@@ -15,6 +15,7 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
   const [content, setContent] = useState('');
   const [contentAm, setContentAm] = useState('');
   const [image, setImage] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
   const handleImageUpload = async (e) => {
@@ -51,6 +52,7 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
       content: content.trim(),
       contentAm: contentAm.trim(),
       image,
+      videoUrl: videoUrl.trim(),
     };
     setNews([newArticle, ...(news || [])]);
     setTitle('');
@@ -60,6 +62,7 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
     setContent('');
     setContentAm('');
     setImage('');
+    setVideoUrl('');
     if (showFeedback) showFeedback('News article published!');
   };
 
@@ -198,6 +201,19 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
               value={contentAm}
               onChange={(e) => setContentAm(e.target.value)}
               placeholder="ሙሉ ዘገባ በአማርኛ..."
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              Video Link (YouTube / Highlights URL, Optional)
+            </label>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://youtube.com/watch?v=..."
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
             />
           </div>

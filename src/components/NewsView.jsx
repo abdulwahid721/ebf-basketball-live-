@@ -116,6 +116,19 @@ export function NewsView({ news = [], t, lang = 'en' }) {
                           {displayContent}
                         </div>
                       )}
+
+                      {item.videoUrl && (
+                        <div className="mt-3">
+                          <a
+                            href={item.videoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C8102E] hover:bg-rose-700 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                          >
+                            <span>▶ Watch Video</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
 
                     {displayContent && (
