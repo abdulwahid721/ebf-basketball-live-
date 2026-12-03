@@ -7,6 +7,7 @@ import ScorekeeperModal from './components/ScorekeeperModal';
 import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
 import AdminLoginModal from './components/AdminLoginModal';
+import MobileBottomNav from './components/MobileBottomNav';
 import {
   INITIAL_LEAGUES,
   SEASONS,
@@ -261,7 +262,7 @@ export default function App() {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8">
         {activeTab === 'standings' ? (
           <StandingsTable
             teams={teams}
@@ -340,8 +341,8 @@ export default function App() {
         }}
       />
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-400">
+      {/* Footer (extra bottom padding on mobile so MobileBottomNav never covers it) */}
+      <footer className="border-t border-slate-200 bg-white py-6 pb-24 sm:pb-6 mt-8 sm:mt-12 text-center text-xs text-slate-400">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
             © {new Date().getFullYear()} Ethiopian Basketball Federation (EBF) • Live Portal
@@ -370,6 +371,15 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Mobile Native-Style Bottom Tab Bar */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isLiveMatchActive={isLiveMatchActive}
+        isAdmin={isAdmin}
+        onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
+      />
 
     </div>
   );

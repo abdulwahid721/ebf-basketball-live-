@@ -18,13 +18,13 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
     <div className="space-y-6">
       
       {/* Filters Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
           {['ALL', 'LIVE', 'FINISHED', 'UPCOMING'].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                 filter === f
                   ? 'bg-white text-blue-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -36,8 +36,8 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
           ))}
         </div>
 
-        <div className="text-xs font-bold text-slate-500">
-          Showing {filteredMatches.length} Matches • Round 5
+        <div className="text-[11px] sm:text-xs font-bold text-slate-500">
+          {filteredMatches.length} Matches • Round 5
         </div>
       </div>
 
@@ -95,59 +95,61 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                 </div>
               </div>
 
-              {/* Match Content */}
-              <div className="p-5 sm:p-6">
-                <div className="grid grid-cols-1 md:grid-cols-7 items-center gap-6">
+              {/* Match Content (Compact 3-column mobile scoreboard, wide desktop scoreboard) */}
+              <div className="p-4 sm:p-6">
+                <div className="grid grid-cols-7 items-center gap-2 sm:gap-6">
                   
                   {/* Home Team */}
-                  <div className="md:col-span-3 flex items-center justify-between md:justify-end md:space-x-4">
-                    <div className="text-left md:text-right">
-                      <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                  <div className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-end gap-1.5 md:gap-4 text-center md:text-right">
+                    <div className="order-2 md:order-1 min-w-0 w-full md:w-auto">
+                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 leading-tight line-clamp-2 md:line-clamp-none">
                         {home.name}
                       </h3>
-                      <div className="text-xs text-slate-400 font-semibold">{home.shortName}</div>
+                      <div className="text-[10px] sm:text-xs text-slate-400 font-semibold">{home.shortName}</div>
                     </div>
-                    <ClubLogo teamId={home.id} logoUrl={home.logoUrl} size="lg" />
+                    <div className="order-1 md:order-2 shrink-0">
+                      <ClubLogo teamId={home.id} logoUrl={home.logoUrl} size="lg" />
+                    </div>
                   </div>
 
                   {/* Scoreboard Middle */}
-                  <div className="md:col-span-1 text-center py-2 md:py-0 border-y md:border-y-0 md:border-x border-slate-100 flex flex-col items-center justify-center">
+                  <div className="col-span-3 md:col-span-1 text-center py-1 md:py-0 md:border-x border-slate-100 flex flex-col items-center justify-center">
                     {match.status === 'UPCOMING' ? (
-                      <div className="text-slate-400 font-bold text-sm uppercase tracking-wider">
+                      <div className="px-3 py-1 rounded-lg bg-slate-100 text-slate-500 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
                         VS
                       </div>
                     ) : (
-                      <div className="flex items-center justify-center space-x-3">
-                        <span className={`text-3xl sm:text-4xl font-black ${
-                          match.homeScore > match.awayScore ? 'text-slate-900' : 'text-slate-600'
+                      <div className="flex items-center justify-center space-x-1.5 sm:space-x-3">
+                        <span className={`text-2xl sm:text-3xl md:text-4xl font-black tabular-nums ${
+                          match.homeScore > match.awayScore ? 'text-slate-900' : 'text-slate-500'
                         }`}>
                           {match.homeScore}
                         </span>
-                        <span className="text-slate-300 font-bold text-2xl">-</span>
-                        <span className={`text-3xl sm:text-4xl font-black ${
-                          match.awayScore > match.homeScore ? 'text-slate-900' : 'text-slate-600'
+                        <span className="text-slate-300 font-bold text-lg sm:text-2xl">-</span>
+                        <span className={`text-2xl sm:text-3xl md:text-4xl font-black tabular-nums ${
+                          match.awayScore > match.homeScore ? 'text-slate-900' : 'text-slate-500'
                         }`}>
                           {match.awayScore}
                         </span>
                       </div>
                     )}
                     {isLive && (
-                      <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1">
+                      <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1">
                         Active Play
                       </span>
                     )}
                   </div>
 
                   {/* Away Team */}
-                  <div className="md:col-span-3 flex items-center justify-between md:justify-start md:space-x-4">
-                    <div className="order-last md:order-first">
+                  <div className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-start gap-1.5 md:gap-4 text-center md:text-left">
+                    <div className="shrink-0">
                       <ClubLogo teamId={away.id} logoUrl={away.logoUrl} size="lg" />
                     </div>
-                    <div>
-                      <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                    <div className="min-w-0 w-full md:w-auto">
+                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 leading-tight line-clamp-2 md:line-clamp-none">
                         {away.name}
                       </h3>
-                      <div className="text-xs text-slate-400 font-semibold">{away.shortName}</div>
+                      <div className="text-[10px] sm:text-xs text-slate-400 font-semibold">{away.shortName}</div>
                     </div>
                   </div>
 

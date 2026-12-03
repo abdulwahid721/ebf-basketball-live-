@@ -14,40 +14,42 @@ export default function Header({
   isDatabaseConnected,
 }) {
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm pt-[env(safe-area-inset-top)]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14 sm:h-16">
         
         {/* Brand / Logo & Navigation */}
-        <div className="flex items-center space-x-6 sm:space-x-10">
-          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveTab('standings')}>
+        <div className="flex items-center space-x-3 sm:space-x-10 min-w-0">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer min-w-0" onClick={() => setActiveTab('standings')}>
             {/* EBF Official Emblem */}
-            <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm relative group">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm relative group shrink-0">
               <img
                 src={brand?.logoUrl || '/ebf-logo.jpg'}
                 alt="Ethiopian Basketball Federation Logo"
                 className="w-full h-full object-cover rounded-full"
               />
               {isLiveMatchActive && (
-                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
               )}
             </div>
             
-            <div className="hidden sm:block">
-              <div className="text-sm font-extrabold text-slate-800 tracking-tight flex items-center gap-1.5">
-                {brand?.navTitle || 'EBF BASKETBALL'}
-                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-tight flex items-center gap-1.5 truncate">
+                <span className="truncate">{brand?.navTitle || 'EBF BASKETBALL'}</span>
+                <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                   Live
                 </span>
               </div>
-              <div className="text-[11px] text-slate-500 font-medium">{brand?.subtitle || 'Ethiopian Basketball Federation'}</div>
+              <div className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+                {brand?.subtitle || 'Ethiopian Basketball Federation'}
+              </div>
             </div>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="flex items-center space-x-1 sm:space-x-3">
+          {/* Desktop Navigation Links (Mobile uses MobileBottomNav) */}
+          <nav className="hidden sm:flex items-center space-x-3">
             <button
               onClick={() => setActiveTab('standings')}
               className={`px-3 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all border-b-2 ${

@@ -55,36 +55,37 @@ export default function StandingsTable({
   return (
     <div className="space-y-6">
       
-      {/* Top Banner Card (Matching exact screenshot) */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center space-x-4">
-          <div className="w-14 h-14 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+      {/* Top Banner Card (Matching exact screenshot, compact on mobile) */}
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
             <img
               src={brand?.logoUrl || '/ebf-logo.jpg'}
               alt="Ethiopian Basketball Federation Logo"
               className="w-full h-full object-cover"
             />
           </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
               {brand?.title || 'EBF League Standings'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium">
+            <p className="text-[11px] sm:text-sm text-slate-500 font-medium truncate">
               {brand?.subtitle || 'Ethiopian Basketball Federation'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold tracking-wide uppercase">
+        <div className="flex items-center shrink-0">
+          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] sm:text-xs font-bold tracking-wide uppercase">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <span>LIVE • ROUND 5</span>
+            <span className="hidden xs:inline sm:inline">LIVE • ROUND 5</span>
+            <span className="xs:hidden sm:hidden">LIVE</span>
           </div>
         </div>
       </div>
 
       {/* Selectors Bar: League & Season */}
-      <div className="grid grid-cols-2 gap-4 max-w-md">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-md">
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
             League
@@ -122,12 +123,12 @@ export default function StandingsTable({
         </div>
       </div>
 
-      {/* Select Round Navigation Tabs */}
+      {/* Select Round Navigation Tabs (Horizontal swipe on mobile) */}
       <div>
         <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
           Select Round
         </label>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x pb-1 sm:flex-wrap">
           {rounds.map((round) => {
             const isSelected = selectedRound.id === round.id;
             const isGlobal = round.type === 'global';
@@ -137,10 +138,10 @@ export default function StandingsTable({
                 <button
                   key={round.id}
                   onClick={() => setSelectedRound(round)}
-                  className="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs tracking-tight shadow-sm text-center flex flex-col items-center justify-center transition-all min-w-[90px]"
+                  className="snap-start shrink-0 px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs tracking-tight shadow-sm text-center flex flex-col items-center justify-center transition-all min-w-[86px] sm:min-w-[90px]"
                 >
-                  <span className="text-[11px]">{round.season}</span>
-                  <span className="text-sm font-extrabold">{round.name}</span>
+                  <span className="text-[10px] sm:text-[11px]">{round.season}</span>
+                  <span className="text-xs sm:text-sm font-extrabold">{round.name}</span>
                   <span className="text-[9px] uppercase tracking-widest opacity-90">ACTIVE</span>
                 </button>
               );
@@ -151,7 +152,7 @@ export default function StandingsTable({
                 <button
                   key={round.id}
                   onClick={() => setSelectedRound(round)}
-                  className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 text-slate-700 font-bold text-xs shadow-sm flex flex-col items-center justify-center min-w-[90px] transition-all"
+                  className="snap-start shrink-0 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-400 text-slate-700 font-bold text-xs shadow-sm flex flex-col items-center justify-center min-w-[86px] sm:min-w-[90px] transition-all"
                 >
                   <Star className="w-3.5 h-3.5 text-amber-500 mb-0.5 fill-amber-400" />
                   <span className="text-[11px] leading-tight">Global</span>
@@ -164,7 +165,7 @@ export default function StandingsTable({
               <button
                 key={round.id}
                 onClick={() => setSelectedRound(round)}
-                className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-bold text-xs shadow-sm flex flex-col items-center justify-center min-w-[85px] transition-all"
+                className="snap-start shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-bold text-xs shadow-sm flex flex-col items-center justify-center min-w-[82px] sm:min-w-[85px] transition-all"
               >
                 <span className="text-[10px] text-slate-400">{round.season}</span>
                 <span className="text-xs font-bold text-slate-700">{round.name}</span>
@@ -263,21 +264,21 @@ export default function StandingsTable({
           </div>
         </div>
 
-        {/* Scrollable Table Content */}
-        <div className="overflow-x-auto">
+        {/* Scrollable Table Content (Sticky Team column on mobile) */}
+        <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/40">
-                <th className="py-3 px-4 w-12 text-center">#</th>
-                <th className="py-3 px-4 min-w-[200px]">Team</th>
-                <th className="py-3 px-3 text-center">GP</th>
-                <th className="py-3 px-3 text-center">W</th>
-                <th className="py-3 px-3 text-center">L</th>
-                <th className="py-3 px-3 text-center">PF</th>
-                <th className="py-3 px-3 text-center">PA</th>
-                <th className="py-3 px-3 text-center">PD</th>
-                <th className="py-3 px-4 text-center">Form</th>
-                <th className="py-3 px-4 text-center">PTS</th>
+              <tr className="border-b border-slate-100 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/60">
+                <th className="py-3 px-2.5 sm:px-4 w-9 sm:w-12 text-center sticky left-0 bg-slate-50 z-10">#</th>
+                <th className="py-3 px-2.5 sm:px-4 min-w-[145px] sm:min-w-[200px] sticky left-9 sm:static bg-slate-50 sm:bg-transparent z-10 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] sm:shadow-none">Team</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">GP</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">W</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">L</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">PF</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">PA</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">PD</th>
+                <th className="py-3 px-3 sm:px-4 text-center">Form</th>
+                <th className="py-3 px-3 sm:px-4 text-center font-extrabold text-slate-600">PTS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm font-medium">
@@ -288,20 +289,20 @@ export default function StandingsTable({
                 return (
                   <tr
                     key={team.id}
-                    className="hover:bg-blue-50/40 transition-colors group"
+                    className="hover:bg-blue-50/40 transition-colors group bg-white"
                   >
                     {/* Rank */}
-                    <td className="py-3.5 px-4 text-center font-bold">
+                    <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-center font-bold sticky left-0 bg-white group-hover:bg-blue-50/40 z-10">
                       <span className={isTopThree ? 'text-amber-500 font-extrabold' : 'text-slate-400'}>
                         {rank}
                       </span>
                     </td>
 
                     {/* Team Name & Crest */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center space-x-3">
+                    <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 sticky left-9 sm:static bg-white group-hover:bg-blue-50/40 z-10 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] sm:shadow-none">
+                      <div className="flex items-center space-x-2 sm:space-x-3">
                         <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="sm" />
-                        <span className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
+                        <span className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors truncate max-w-[115px] sm:max-w-none">
                           {team.name}
                         </span>
                       </div>

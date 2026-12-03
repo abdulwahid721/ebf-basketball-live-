@@ -1,0 +1,18 @@
+{
+  "name": "EBF Basketball Live",
+  "short_name": "EBF Live",
+  "description": "Ethiopian Basketball Federation live standings, match scores, and player stats.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/ebf-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

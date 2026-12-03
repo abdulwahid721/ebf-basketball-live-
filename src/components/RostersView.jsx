@@ -41,16 +41,16 @@ export default function RostersView({ teams, onSelectTeam }) {
     <div className="space-y-8 animate-fadeIn">
       
       {/* Top Section: League Leaders Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-3xl p-5 sm:p-8 text-white shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-700/60">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-slate-700/60">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2">
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               <span>EBF Season 2018 Statistical Leaders</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+            <h2 className="text-xl sm:text-3xl font-black tracking-tight">
               Ethiopian Basketball Premier League Leaders
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
@@ -59,7 +59,7 @@ export default function RostersView({ teams, onSelectTeam }) {
           </div>
 
           {/* Stat Category Selector */}
-          <div className="flex bg-slate-800/90 p-1.5 rounded-2xl border border-slate-700/80">
+          <div className="flex bg-slate-800/90 p-1 rounded-2xl border border-slate-700/80 overflow-x-auto no-scrollbar">
             {[
               { id: 'PTS', label: 'Points (PPG)' },
               { id: 'REB', label: 'Rebounds (RPG)' },
@@ -68,7 +68,7 @@ export default function RostersView({ teams, onSelectTeam }) {
               <button
                 key={cat.id}
                 onClick={() => setStatCategory(cat.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   statCategory === cat.id
                     ? 'bg-blue-600 text-white shadow-md'
                     : 'text-slate-400 hover:text-white'
@@ -80,8 +80,8 @@ export default function RostersView({ teams, onSelectTeam }) {
           </div>
         </div>
 
-        {/* Top 5 Leaders Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-6">
+        {/* Top 5 Leaders Cards (Horizontal swipeable on mobile) */}
+        <div className="flex overflow-x-auto no-scrollbar snap-x gap-3 mt-5 pb-1 lg:grid lg:grid-cols-5 lg:gap-3.5">
           {activeLeaders.map((player, idx) => {
             const rank = idx + 1;
             const isFirst = rank === 1;
@@ -89,7 +89,7 @@ export default function RostersView({ teams, onSelectTeam }) {
             return (
               <div
                 key={player.id}
-                className={`rounded-2xl p-4 transition-all relative ${
+                className={`snap-start shrink-0 w-[165px] sm:w-[190px] lg:w-auto rounded-2xl p-4 transition-all relative ${
                   isFirst
                     ? 'bg-gradient-to-b from-amber-500/20 to-slate-800/90 border-2 border-amber-400/50 shadow-lg'
                     : 'bg-slate-800/60 border border-slate-700/60 hover:bg-slate-800'
@@ -142,7 +142,7 @@ export default function RostersView({ teams, onSelectTeam }) {
       </div>
 
       {/* Team Rosters Explorer */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-6">
+      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200/90 shadow-sm space-y-5 sm:space-y-6">
         
         {/* Header & Team Selection Pills */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
