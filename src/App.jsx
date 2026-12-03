@@ -121,6 +121,7 @@ export default function App() {
   const [isDbSettingsOpen, setIsDbSettingsOpen] = useState(false);
   const [isSplashVisible, setIsSplashVisible] = useState(true);
   const dbSaveTimerRef = useRef(null);
+  const lastLocalEditAtRef = useRef(0);
   const channelRef = useRef(null);
   const teamsRef = useRef(teams);
   const matchesRef = useRef(matches);
@@ -282,7 +283,7 @@ export default function App() {
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     const pollInterval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && Date.now() - lastLocalEditAtRef.current > 8000) {
         loadInitialFromCloud();
       }
     }, 6000);
@@ -326,6 +327,7 @@ export default function App() {
 
   // Broadcast live & persist to Supabase Postgres
   const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brandRef.current, updatedNews = newsRef.current) => {
+    lastLocalEditAtRef.current = Date.now();
     const client = getSupabase();
     if (!client) return;
 
