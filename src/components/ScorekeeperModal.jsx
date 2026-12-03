@@ -57,6 +57,11 @@ export default function ScorekeeperModal({
   if (!isOpen) return null;
 
   const [adminTab, setAdminTab] = useState('matches'); // 'matches' | 'teams' | 'branding'
+  const [statPlayerId, setStatPlayerId] = useState('');
+  const [statPts, setStatPts] = useState('0');
+  const [statReb, setStatReb] = useState('0');
+  const [statAst, setStatAst] = useState('0');
+  const [statStl, setStatStl] = useState('0');
   const [matchFilter, setMatchFilter] = useState('ALL');
   const [selectedMatchId, setSelectedMatchId] = useState(matches[0]?.id || '');
   const [showAddMatchForm, setShowAddMatchForm] = useState(false);
@@ -687,8 +692,75 @@ export default function ScorekeeperModal({
                           ))}
                         </div>
                       )}
-                    </div>
-                  )}
+                      </div>
+                    )}
+
+                    {/* Record Player Stats (Updates League Leaders PPG/RPG/APG/SPG) */}
+                    {((home?.roster?.length || 0) > 0 || (away?.roster?.length || 0) > 0) && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                        <label className="block text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400">
+                          Record Player Stats (PPG / RPG / APG / SPG)
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                          <select
+                            value={statPlayerId}
+                            onChange={(e) => {
+                              const pid = e.target.value;
+                              setStatPlayerId(pid);
+                              const all = [...(home?.roster || []), ...(away?.roster || [])];
+                              const found = all.find((p) => p.id === pid);
+                              if (found) {
+                                setStatPts(String(found.ppg ?? 0));
+                                setStatReb(String(found.rpg ?? 0));
+                                setStatAst(String(found.apg ?? 0));
+                                setStatStl(String(found.spg ?? 0));
+                              }
+                            }}
+                            className="col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"
+                          >
+                            <option value="">Select Player...</option>
+                            {(home?.roster || []).map((p) => (
+                              <option key={p.id} value={p.id}>{home.shortName}: #{p.num} {p.name}</option>
+                            ))}
+                            {(away?.roster || []).map((p) => (
+                              <option key={p.id} value={p.id}>{away.shortName}: #{p.num} {p.name}</option>
+                            ))}
+                          </select>
+                          <input type="number" step="0.1" placeholder="PPG" value={statPts} onChange={(e) => setStatPts(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-center" title="PPG" />
+                          <input type="number" step="0.1" placeholder="RPG" value={statReb} onChange={(e) => setStatReb(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-center" title="RPG" />
+                          <input type="number" step="0.1" placeholder="APG" value={statAst} onChange={(e) => setStatAst(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-center" title="APG" />
+                          <div className="flex gap-1">
+                            <input type="number" step="0.1" placeholder="SPG" value={statStl} onChange={(e) => setStatStl(e.target.value)} className="w-1/2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-center" title="SPG" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!statPlayerId) return;
+                                setTeams((prev) =>
+                                  prev.map((tm) => ({
+                                    ...tm,
+                                    roster: (tm.roster || []).map((p) =>
+                                      p.id === statPlayerId
+                                        ? {
+                                            ...p,
+                                            ppg: Number(statPts) || 0,
+                                            rpg: Number(statReb) || 0,
+                                            apg: Number(statAst) || 0,
+                                            spg: Number(statStl) || 0,
+                                          }
+                                        : p
+                                    ),
+                                  }))
+                                );
+                                showFeedback('success', 'Player stats updated!');
+                              }}
+                              className="w-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] font-bold"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                 </div>
 
                 {/* Quarter & Status Quick Controls */}
