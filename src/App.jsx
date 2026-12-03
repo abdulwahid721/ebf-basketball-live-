@@ -379,14 +379,24 @@ export default function App() {
     });
   };
 
+  const leagueTeams = useMemo(
+    () => teams.filter((t) => (t.leagueId || 'mens') === selectedLeague.id),
+    [teams, selectedLeague.id]
+  );
+
+  const leagueMatches = useMemo(
+    () => matches.filter((m) => (m.leagueId || 'mens') === selectedLeague.id),
+    [matches, selectedLeague.id]
+  );
+
   const liveStandingsTeams = useMemo(
-    () => computeStandings(teams, matches, { roundOnly, selectedRound }),
-    [teams, matches, roundOnly, selectedRound]
+    () => computeStandings(leagueTeams, leagueMatches, { roundOnly, selectedRound }),
+    [leagueTeams, leagueMatches, roundOnly, selectedRound]
   );
 
   const fullStandingsTeams = useMemo(
-    () => computeStandings(teams, matches),
-    [teams, matches]
+    () => computeStandings(leagueTeams, leagueMatches),
+    [leagueTeams, leagueMatches]
   );
 
   // Mark match FINISHED — standings recalculate automatically from live & finished matches without double-counting
@@ -513,7 +523,7 @@ export default function App() {
 
       {/* NBA-Style Live Scoreboard Ticker */}
       <ScoreboardTicker
-        matches={matches}
+        matches={leagueMatches}
         teams={fullStandingsTeams}
         t={t}
         onSelectMatch={() => setActiveTab('matches')}
@@ -524,7 +534,7 @@ export default function App() {
         {activeTab === 'standings' ? (
           <StandingsTable
             teams={liveStandingsTeams}
-            matches={matches}
+            matches={leagueMatches}
             brand={brand}
             t={t}
             lang={lang}
@@ -545,7 +555,7 @@ export default function App() {
           />
         ) : activeTab === 'matches' ? (
           <MatchesView
-            matches={matches}
+            matches={leagueMatches}
             teams={fullStandingsTeams}
             t={t}
             lang={lang}
