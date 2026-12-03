@@ -22,6 +22,7 @@ export default function StandingsTable({
   roundOnly,
   setRoundOnly,
   onShare,
+  onSelectTeam,
 }) {
   const tableRef = useRef(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -306,7 +307,9 @@ export default function StandingsTable({
                 return (
                   <tr
                     key={team.id}
-                    className="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors group bg-white dark:bg-slate-900"
+                    onClick={() => onSelectTeam?.(team.id)}
+                    className="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors group bg-white dark:bg-slate-900 cursor-pointer"
+                    title="View team squad & stats"
                   >
                     <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-center font-bold sticky left-0 bg-white dark:bg-slate-900 group-hover:bg-blue-50/40 dark:group-hover:bg-slate-800/60 z-10">
                       <span className={isTopThree ? 'text-amber-500 font-extrabold' : 'text-slate-400 dark:text-slate-500'}>

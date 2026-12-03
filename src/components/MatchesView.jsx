@@ -3,7 +3,7 @@ import { MapPin, ChevronRight, Award } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
-export default function MatchesView({ matches, teams, t, lang, onQuickScore, onOpenScorekeeper, isAdmin = false }) {
+export default function MatchesView({ matches, teams, t, lang, onQuickScore, onOpenScorekeeper, onSelectTeam, isAdmin = false }) {
   const [filter, setFilter] = useState('ALL');
 
   const getTeam = (id) =>
@@ -119,17 +119,22 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                 <div className="grid grid-cols-7 items-center gap-2 sm:gap-6">
                   
                   {/* Home Team */}
-                  <div className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-end gap-1.5 md:gap-4 text-center md:text-right">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTeam?.(home.id)}
+                    className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-end gap-1.5 md:gap-4 text-center md:text-right group cursor-pointer focus:outline-none"
+                    title="View team squad"
+                  >
                     <div className="order-2 md:order-1 min-w-0 w-full md:w-auto">
-                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight line-clamp-2 md:line-clamp-none">
+                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight line-clamp-2 md:line-clamp-none">
                         {getTeamDisplayName(home, lang)}
                       </h3>
                       <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 font-semibold">{home.shortName}</div>
                     </div>
-                    <div className="order-1 md:order-2 shrink-0">
+                    <div className="order-1 md:order-2 shrink-0 group-hover:scale-105 transition-transform">
                       <ClubLogo teamId={home.id} logoUrl={home.logoUrl} size="lg" />
                     </div>
-                  </div>
+                  </button>
 
                   {/* Scoreboard Middle */}
                   <div className="col-span-3 md:col-span-1 text-center py-1 md:py-0 md:border-x border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
@@ -160,17 +165,22 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                   </div>
 
                   {/* Away Team */}
-                  <div className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-start gap-1.5 md:gap-4 text-center md:text-left">
-                    <div className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTeam?.(away.id)}
+                    className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-start gap-1.5 md:gap-4 text-center md:text-left group cursor-pointer focus:outline-none"
+                    title="View team squad"
+                  >
+                    <div className="shrink-0 group-hover:scale-105 transition-transform">
                       <ClubLogo teamId={away.id} logoUrl={away.logoUrl} size="lg" />
                     </div>
                     <div className="min-w-0 w-full md:w-auto">
-                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight line-clamp-2 md:line-clamp-none">
+                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight line-clamp-2 md:line-clamp-none">
                         {getTeamDisplayName(away, lang)}
                       </h3>
                       <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 font-semibold">{away.shortName}</div>
                     </div>
-                  </div>
+                  </button>
 
                 </div>
 

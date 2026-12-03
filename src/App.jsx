@@ -39,6 +39,15 @@ export default function App() {
   const [selectedSeason, setSelectedSeason] = useState(SEASONS[0]);
   const [selectedRound, setSelectedRound] = useState(ROUNDS[4]); // Round 5 ACTIVE
   const [roundOnly, setRoundOnly] = useState(false);
+  const [selectedRosterTeamId, setSelectedRosterTeamId] = useState(null);
+  const [rosterFocusNonce, setRosterFocusNonce] = useState(0);
+
+  const handleSelectTeam = (teamId) => {
+    if (!teamId) return;
+    setSelectedRosterTeamId(teamId);
+    setRosterFocusNonce((n) => n + 1);
+    setActiveTab('rosters');
+  };
 
   // Language (EN / Amharic) & Theme (Bright / Dark) preferences
   const [lang, setLang] = useState(() => localStorage.getItem('ebf_lang_v1') || 'en');
@@ -521,6 +530,7 @@ export default function App() {
             roundOnly={roundOnly}
             setRoundOnly={setRoundOnly}
             onShare={() => setIsShareOpen(true)}
+            onSelectTeam={handleSelectTeam}
           />
         ) : activeTab === 'matches' ? (
           <MatchesView
@@ -530,10 +540,18 @@ export default function App() {
             lang={lang}
             onQuickScore={handleQuickScore}
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
+            onSelectTeam={handleSelectTeam}
             isAdmin={isAdmin}
           />
         ) : (
-          <RostersView teams={teams} t={t} lang={lang} />
+          <RostersView
+            teams={teams}
+            t={t}
+            lang={lang}
+            selectedTeamId={selectedRosterTeamId}
+            setSelectedTeamId={setSelectedRosterTeamId}
+            rosterFocusNonce={rosterFocusNonce}
+          />
         )}
       </main>
 

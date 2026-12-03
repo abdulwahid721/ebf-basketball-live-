@@ -1,12 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Users, Trophy, Search } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
-export default function RostersView({ teams, t, lang }) {
-  const [selectedTeamId, setSelectedTeamId] = useState(teams[0]?.id || 'gambella');
+export default function RostersView({
+  teams,
+  t,
+  lang,
+  selectedTeamId: controlledTeamId,
+  setSelectedTeamId: setControlledTeamId,
+  rosterFocusNonce = 0,
+}) {
+  const [internalTeamId, setInternalTeamId] = useState(teams[0]?.id || 'gambella');
+  const selectedTeamId = controlledTeamId || internalTeamId;
+  const setSelectedTeamId = (id) => {
+    setInternalTeamId(id);
+    setControlledTeamId?.(id);
+  };
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statCategory, setStatCategory] = useState('PTS'); // PTS, REB, AST
+  const rosterSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (rosterFocusNonce > 0 && rosterSectionRef.current) {
+      setTimeout(() => {
+        rosterSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }, [rosterFocusNonce, selectedTeamId]);
 
   const allPlayers = teams.flatMap((team) =>
     (team.roster || []).map((player) => ({
@@ -83,12 +105,17 @@ export default function RostersView({ teams, t, lang }) {
             const isFirst = rank === 1;
 
             return (
-              <div
+              <button
                 key={player.id}
-                className={`snap-start shrink-0 w-[165px] sm:w-[190px] lg:w-auto rounded-2xl p-4 transition-all relative ${
+                type="button"
+                onClick={() => {
+                  setSelectedTeamId(player.teamId);
+                  rosterSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className={`text-left snap-start shrink-0 w-[165px] sm:w-[190px] lg:w-auto rounded-2xl p-4 transition-all relative cursor-pointer ${
                   isFirst
-                    ? 'bg-gradient-to-b from-amber-500/20 to-slate-800/90 border-2 border-amber-400/50 shadow-lg'
-                    : 'bg-slate-800/60 border border-slate-700/60 hover:bg-slate-800'
+                    ? 'bg-gradient-to-b from-amber-500/20 to-slate-800/90 border-2 border-amber-400/50 shadow-lg hover:border-amber-300'
+                    : 'bg-slate-800/60 border border-slate-700/60 hover:bg-slate-800 hover:border-slate-500'
                 }`}
               >
                 <div className="flex items-center justify-between mb-3">
@@ -146,14 +173,18 @@ export default function RostersView({ teams, t, lang }) {
                     {player[statKey]}
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
 
       {/* Team Rosters Explorer */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-5 sm:space-y-6 transition-colors">
+      <div
+        id="team-roster-section"
+        ref={rosterSectionRef}
+        className="scroll-mt-20 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-5 sm:space-y-6 transition-colors"
+      >
         
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
@@ -247,7 +278,14 @@ export default function RostersView({ teams, t, lang }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
-              {filteredRoster.map((player) => (
+              {filteredRoster.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-8 px-4 text-center text-xs text-slate-400 dark:text-slate-500">
+                    No players found in this squad yet.
+                  </td>
+                </tr>
+              ) : (
+                filteredRoster.map((player) => (
                 <tr key={player.id} className="hover:bg-blue-50/40 dark:hover:bg-slate-800/50 transition-colors">
                   <td className="py-3.5 px-4 text-center font-black text-blue-600 dark:text-blue-400">
                     <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 inline-flex items-center justify-center font-bold text-xs">
@@ -284,7 +322,8 @@ export default function RostersView({ teams, t, lang }) {
                   <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 font-semibold">{player.apg}</td>
                   <td className="py-3.5 px-3 text-center text-slate-500 dark:text-slate-400">{player.spg}</td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>
