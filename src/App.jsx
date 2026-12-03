@@ -219,6 +219,7 @@ export default function App() {
         if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
           setBrand((prev) => ({ ...prev, ...cloudData.brand }));
         }
+        if (Array.isArray(cloudData.news)) setNews(cloudData.news);
         setIsDatabaseConnected(true);
       } catch (err) {
         console.warn('Supabase initial fetch skipped:', err?.message);
@@ -415,6 +416,7 @@ export default function App() {
         if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
           setBrand((prev) => ({ ...prev, ...cloudData.brand }));
         }
+        if (Array.isArray(cloudData.news)) setNews(cloudData.news);
       } catch (err) {
         console.warn('Refresh fetch error:', err?.message);
       }
@@ -578,6 +580,7 @@ export default function App() {
                 if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
                   setBrand((prev) => ({ ...prev, ...cloudData.brand }));
                 }
+                if (Array.isArray(cloudData.news)) setNews(cloudData.news);
               }
             } catch (err) {
               console.warn('Auto-seed/fetch on admin login:', err?.message);
@@ -652,6 +655,7 @@ export default function App() {
           if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
             setBrand((prev) => ({ ...prev, ...cloudData.brand }));
           }
+          if (Array.isArray(cloudData.news)) setNews(cloudData.news);
         }}
         onConfigUpdated={() => {
           const config = getSupabaseConfig();
