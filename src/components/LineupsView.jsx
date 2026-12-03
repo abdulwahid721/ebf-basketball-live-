@@ -314,8 +314,20 @@ export default function LineupsView({
             </div>
           </div>
           {selectedMatch.topScorer && (
-            <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-              Top Scorer: <span className="text-amber-600 dark:text-amber-400">{selectedMatch.topScorer}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <span>Top Scorers:</span>
+              {selectedMatch.topScorer
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((scorer, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                  >
+                    {scorer}
+                  </span>
+                ))}
             </div>
           )}
         </div>
