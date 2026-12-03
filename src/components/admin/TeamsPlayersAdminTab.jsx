@@ -18,6 +18,7 @@ export default function TeamsPlayersAdminTab({
   // Add Team state
   const [newTeamName, setNewTeamName] = useState('');
   const [newTeamNameAm, setNewTeamNameAm] = useState('');
+  const [newTeamLeague, setNewTeamLeague] = useState('men');
   const [newTeamShort, setNewTeamShort] = useState('');
   const [newTeamCoach, setNewTeamCoach] = useState('');
   const [newTeamArena, setNewTeamArena] = useState('');
@@ -66,6 +67,7 @@ export default function TeamsPlayersAdminTab({
 
     const newTeam = {
       id,
+      leagueId: newTeamLeague,
       name: cleanName,
       nameAm: newTeamNameAm.trim() || undefined,
       shortName: short,
@@ -215,6 +217,17 @@ export default function TeamsPlayersAdminTab({
           >
             <div className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
               Add Participating Club
+            </div>
+            <div>
+              <select
+                value={newTeamLeague}
+                onChange={(e) => setNewTeamLeague(e.target.value)}
+                className="w-full sm:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100"
+              >
+                <option value="men">Men&apos;s League</option>
+                <option value="women">Women&apos;s League</option>
+                <option value="youth">Youth League</option>
+              </select>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <input
