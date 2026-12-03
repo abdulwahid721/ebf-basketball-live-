@@ -146,11 +146,10 @@ export async function fetchLeagueState(client) {
     teams: teamsRes.data?.length ? teamsRes.data.map(rowToTeam) : null,
     matches: matchesRes.data?.length ? matchesRes.data.map(rowToMatch) : null,
     brand: settingsRes.data?.brand || null,
-    adminPin: settingsRes.data?.admin_pin || null,
   };
 }
 
-export async function syncAllToSupabase(client, { teams, matches, brand, adminPin }) {
+export async function syncAllToSupabase(client, { teams, matches, brand }) {
   const ops = [];
   if (teams?.length) {
     ops.push(client.from('teams').upsert(teams.map(teamToRow), { onConflict: 'id' }));
@@ -158,13 +157,12 @@ export async function syncAllToSupabase(client, { teams, matches, brand, adminPi
   if (matches?.length) {
     ops.push(client.from('matches').upsert(matches.map(matchToRow), { onConflict: 'id' }));
   }
-  if (brand || adminPin) {
+  if (brand) {
     ops.push(
       client.from('app_settings').upsert(
         {
           id: 'default',
           brand: brand || {},
-          admin_pin: adminPin || localStorage.getItem('ebf_custom_pin') || '1234',
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'id' }
@@ -177,7 +175,7 @@ export async function syncAllToSupabase(client, { teams, matches, brand, adminPi
   if (failed?.error) throw failed.error;
 }
 
-// Idempotent SQL setup script to copy-paste into Supabase SQL Editor
+// Idempotent SQL setup script (Public Read, Authenticated Admin Write Only)
 export const SUPABASE_SQL_SETUP = `-- 1. Teams & Standings Table (includes club logos & player rosters)
 create table if not exists public.teams (
   id text primary key,
@@ -219,33 +217,50 @@ create table if not exists public.matches (
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 3. League Branding & Admin PIN Table
+-- 3. League Branding Table
 create table if not exists public.app_settings (
   id text primary key default 'default',
   brand jsonb not null default '{}'::jsonb,
-  admin_pin text not null default '1234',
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 4. Enable Row Level Security (RLS) & Policies
+-- 4. Enable Strict Row Level Security (Public Read, Authenticated Admin Write Only)
 alter table public.teams enable row level security;
 alter table public.matches enable row level security;
 alter table public.app_settings enable row level security;
 
 drop policy if exists "Public read teams" on public.teams;
 drop policy if exists "Admin write teams" on public.teams;
+drop policy if exists "Authenticated insert teams" on public.teams;
+drop policy if exists "Authenticated update teams" on public.teams;
+drop policy if exists "Authenticated delete teams" on public.teams;
+
 create policy "Public read teams" on public.teams for select using (true);
-create policy "Admin write teams" on public.teams for all using (true) with check (true);
+create policy "Authenticated insert teams" on public.teams for insert to authenticated with check (true);
+create policy "Authenticated update teams" on public.teams for update to authenticated using (true) with check (true);
+create policy "Authenticated delete teams" on public.teams for delete to authenticated using (true);
 
 drop policy if exists "Public read matches" on public.matches;
 drop policy if exists "Admin write matches" on public.matches;
+drop policy if exists "Authenticated insert matches" on public.matches;
+drop policy if exists "Authenticated update matches" on public.matches;
+drop policy if exists "Authenticated delete matches" on public.matches;
+
 create policy "Public read matches" on public.matches for select using (true);
-create policy "Admin write matches" on public.matches for all using (true) with check (true);
+create policy "Authenticated insert matches" on public.matches for insert to authenticated with check (true);
+create policy "Authenticated update matches" on public.matches for update to authenticated using (true) with check (true);
+create policy "Authenticated delete matches" on public.matches for delete to authenticated using (true);
 
 drop policy if exists "Public read settings" on public.app_settings;
 drop policy if exists "Admin write settings" on public.app_settings;
+drop policy if exists "Authenticated insert settings" on public.app_settings;
+drop policy if exists "Authenticated update settings" on public.app_settings;
+drop policy if exists "Authenticated delete settings" on public.app_settings;
+
 create policy "Public read settings" on public.app_settings for select using (true);
-create policy "Admin write settings" on public.app_settings for all using (true) with check (true);
+create policy "Authenticated insert settings" on public.app_settings for insert to authenticated with check (true);
+create policy "Authenticated update settings" on public.app_settings for update to authenticated using (true) with check (true);
+create policy "Authenticated delete settings" on public.app_settings for delete to authenticated using (true);
 
 -- 5. Enable Realtime Publications safely
 do $$

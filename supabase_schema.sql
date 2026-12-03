@@ -1,4 +1,4 @@
--- EBF Basketball Live: Supabase Admin Database Schema
+-- EBF Basketball Live: Secure Supabase Admin Database Schema
 -- Paste this into Supabase Dashboard -> SQL Editor -> Run
 
 -- 1. Teams & Standings Table (includes club logos & player rosters)
@@ -42,33 +42,51 @@ create table if not exists public.matches (
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 3. League Branding & Admin PIN Table
+-- 3. League Branding Table
 create table if not exists public.app_settings (
   id text primary key default 'default',
   brand jsonb not null default '{}'::jsonb,
-  admin_pin text not null default '1234',
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 4. Enable Row Level Security (RLS) & Policies
+-- 4. Enable Strict Row Level Security (Public Read, Authenticated Admin Write Only)
 alter table public.teams enable row level security;
 alter table public.matches enable row level security;
 alter table public.app_settings enable row level security;
 
+-- Clean up any old permissive policies
 drop policy if exists "Public read teams" on public.teams;
 drop policy if exists "Admin write teams" on public.teams;
+drop policy if exists "Authenticated insert teams" on public.teams;
+drop policy if exists "Authenticated update teams" on public.teams;
+drop policy if exists "Authenticated delete teams" on public.teams;
+
 create policy "Public read teams" on public.teams for select using (true);
-create policy "Admin write teams" on public.teams for all using (true) with check (true);
+create policy "Authenticated insert teams" on public.teams for insert to authenticated with check (true);
+create policy "Authenticated update teams" on public.teams for update to authenticated using (true) with check (true);
+create policy "Authenticated delete teams" on public.teams for delete to authenticated using (true);
 
 drop policy if exists "Public read matches" on public.matches;
 drop policy if exists "Admin write matches" on public.matches;
+drop policy if exists "Authenticated insert matches" on public.matches;
+drop policy if exists "Authenticated update matches" on public.matches;
+drop policy if exists "Authenticated delete matches" on public.matches;
+
 create policy "Public read matches" on public.matches for select using (true);
-create policy "Admin write matches" on public.matches for all using (true) with check (true);
+create policy "Authenticated insert matches" on public.matches for insert to authenticated with check (true);
+create policy "Authenticated update matches" on public.matches for update to authenticated using (true) with check (true);
+create policy "Authenticated delete matches" on public.matches for delete to authenticated using (true);
 
 drop policy if exists "Public read settings" on public.app_settings;
 drop policy if exists "Admin write settings" on public.app_settings;
+drop policy if exists "Authenticated insert settings" on public.app_settings;
+drop policy if exists "Authenticated update settings" on public.app_settings;
+drop policy if exists "Authenticated delete settings" on public.app_settings;
+
 create policy "Public read settings" on public.app_settings for select using (true);
-create policy "Admin write settings" on public.app_settings for all using (true) with check (true);
+create policy "Authenticated insert settings" on public.app_settings for insert to authenticated with check (true);
+create policy "Authenticated update settings" on public.app_settings for update to authenticated using (true) with check (true);
+create policy "Authenticated delete settings" on public.app_settings for delete to authenticated using (true);
 
 -- 5. Enable Realtime Publications safely
 do $$

@@ -13,6 +13,7 @@ export default function DatabaseSettingsModal({
   isOpen,
   onClose,
   isConnected,
+  isAdmin = false,
   onConfigUpdated,
   teams,
   matches,
@@ -47,12 +48,18 @@ export default function DatabaseSettingsModal({
       const cloudData = await fetchLeagueState(client);
 
       if (!cloudData.teams || !cloudData.matches) {
-        // First-time setup: seed Supabase tables with current local teams, matches & branding
-        await syncAllToSupabase(client, { teams, matches, brand });
-        setStatusMessage({
-          type: 'success',
-          text: 'Connected & seeded Supabase with all 8 teams, matches, and logos!',
-        });
+        if (isAdmin) {
+          await syncAllToSupabase(client, { teams, matches, brand });
+          setStatusMessage({
+            type: 'success',
+            text: 'Connected & seeded Supabase with all 8 teams, matches, and logos!',
+          });
+        } else {
+          setStatusMessage({
+            type: 'success',
+            text: 'Connected to Supabase! Now sign in with your Official Email & Password to seed & manage data.',
+          });
+        }
       } else {
         onSyncedFromCloud(cloudData);
         setStatusMessage({
@@ -83,7 +90,7 @@ export default function DatabaseSettingsModal({
       await syncAllToSupabase(client, { teams, matches, brand });
       setStatusMessage({
         type: 'success',
-        text: 'All local scores, standings, logos & PIN pushed to Supabase!',
+        text: 'All local scores, standings & logos pushed to Supabase!',
       });
     } catch (err) {
       setStatusMessage({

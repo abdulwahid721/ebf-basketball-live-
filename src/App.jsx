@@ -6,7 +6,7 @@ import RostersView from './components/RostersView';
 import ScorekeeperModal from './components/ScorekeeperModal';
 import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
-import AdminLoginModal from './components/AdminLoginModal';
+import OfficialAuthModal from './components/OfficialAuthModal';
 import MobileBottomNav from './components/MobileBottomNav';
 import {
   INITIAL_LEAGUES,
@@ -64,24 +64,39 @@ export default function App() {
   const dbSaveTimerRef = useRef(null);
   const channelRef = useRef(null);
   
-  // Admin / Official Scorekeeper Access Gate
-  const [isAdmin, setIsAdmin] = useState(() => {
+  // Authenticated Official Admin State (via Supabase Auth, strictly hidden from public fan view)
+  const [adminUser, setAdminUser] = useState(null);
+  const isAdmin = Boolean(adminUser);
+
+  // Secret Official Admin route (/official-admin)
+  const [isAdminRoute, setIsAdminRoute] = useState(() => {
     try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const storedPin = localStorage.getItem('ebf_custom_pin') || '1234';
-      if (urlParams.get('admin') === 'true' || urlParams.get('pin') === storedPin) {
-        return true;
-      }
-      return localStorage.getItem('ebf_admin_logged_in') === 'true';
+      return window.location.pathname.replace(/\/+$/, '') === '/official-admin';
     } catch {
       return false;
     }
   });
-  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
 
-  const handleLogoutAdmin = () => {
-    localStorage.removeItem('ebf_admin_logged_in');
-    setIsAdmin(false);
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsAdminRoute(window.location.pathname.replace(/\/+$/, '') === '/official-admin');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const exitAdminRouteToPublic = () => {
+    window.history.replaceState({}, '', '/');
+    setIsAdminRoute(false);
+  };
+
+  const handleLogoutAdmin = async () => {
+    const client = getSupabase();
+    if (client) {
+      await client.auth.signOut().catch(() => {});
+    }
+    setAdminUser(null);
+    exitAdminRouteToPublic();
   };
 
   // Sync to local storage & update browser tab icon
@@ -101,16 +116,30 @@ export default function App() {
     localStorage.setItem('ebf_matches_v1', JSON.stringify(matches));
   }, [matches]);
 
-  // Real-time Supabase Load + Subscription
+  // Real-time Supabase Auth + Data Load + Subscription
   useEffect(() => {
     const client = getSupabase();
     if (!client) {
       setIsDatabaseConnected(false);
+      setAdminUser(null);
       channelRef.current = null;
       return;
     }
 
     let isCancelled = false;
+
+    // Restore authenticated admin session if signed in
+    client.auth.getSession().then(({ data }) => {
+      if (!isCancelled) {
+        setAdminUser(data?.session?.user || null);
+      }
+    });
+
+    const { data: authListener } = client.auth.onAuthStateChange((_event, session) => {
+      if (!isCancelled) {
+        setAdminUser(session?.user || null);
+      }
+    });
 
     const loadInitialFromCloud = async () => {
       try {
@@ -120,9 +149,6 @@ export default function App() {
         if (cloudData.matches) setMatches(cloudData.matches);
         if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
           setBrand((prev) => ({ ...prev, ...cloudData.brand }));
-        }
-        if (cloudData.adminPin) {
-          localStorage.setItem('ebf_custom_pin', cloudData.adminPin);
         }
         setIsDatabaseConnected(true);
       } catch (err) {
@@ -142,7 +168,6 @@ export default function App() {
         if (data?.matches) setMatches(data.matches);
         if (data?.teams) setTeams(data.teams);
         if (data?.brand) setBrand(data.brand);
-        if (data?.adminPin) localStorage.setItem('ebf_custom_pin', data.adminPin);
       })
       .on(
         'postgres_changes',
@@ -170,12 +195,13 @@ export default function App() {
     return () => {
       isCancelled = true;
       channelRef.current = null;
+      authListener?.subscription?.unsubscribe();
       client.removeChannel(channel);
     };
   }, [dbConfigVersion]);
 
   // Broadcast live & persist to Supabase Postgres (debounced)
-  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brand, updatedPin) => {
+  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brand) => {
     const client = getSupabase();
     if (!client) return;
 
@@ -187,7 +213,6 @@ export default function App() {
           matches: updatedMatches,
           teams: updatedTeams,
           brand: updatedBrand,
-          adminPin: updatedPin,
         },
       });
     }
@@ -198,7 +223,6 @@ export default function App() {
         teams: updatedTeams,
         matches: updatedMatches,
         brand: updatedBrand,
-        adminPin: updatedPin,
       }).catch((err) => console.warn('Supabase sync failed:', err?.message));
     }, 400);
   };
@@ -311,7 +335,6 @@ export default function App() {
         setActiveTab={setActiveTab}
         brand={brand}
         isAdmin={isAdmin}
-        onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
         onLogoutAdmin={handleLogoutAdmin}
         onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
         onOpenDatabaseSettings={() => setIsDbSettingsOpen(true)}
@@ -352,14 +375,38 @@ export default function App() {
       </main>
 
       {/* Modals */}
-      <AdminLoginModal
-        isOpen={isAdminLoginOpen}
-        onClose={() => setIsAdminLoginOpen(false)}
-        onLoginSuccess={() => setIsAdmin(true)}
+      <OfficialAuthModal
+        isOpen={isAdminRoute && !isAdmin}
+        isDatabaseConnected={isDatabaseConnected}
+        onOpenDatabaseSettings={() => setIsDbSettingsOpen(true)}
+        onCloseToPublic={exitAdminRouteToPublic}
+        onAuthSuccess={async (user) => {
+          setAdminUser(user);
+          exitAdminRouteToPublic();
+          // Seed Supabase automatically if tables are empty after admin signs in
+          const client = getSupabase();
+          if (client) {
+            try {
+              const cloudData = await fetchLeagueState(client);
+              if (!cloudData.teams || !cloudData.matches) {
+                await syncAllToSupabase(client, { teams, matches, brand });
+              } else {
+                setTeams(cloudData.teams);
+                setMatches(cloudData.matches);
+                if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
+                  setBrand((prev) => ({ ...prev, ...cloudData.brand }));
+                }
+              }
+            } catch (err) {
+              console.warn('Auto-seed/fetch on admin login:', err?.message);
+            }
+          }
+          setIsScorekeeperOpen(true);
+        }}
       />
 
       <ScorekeeperModal
-        isOpen={isScorekeeperOpen}
+        isOpen={isScorekeeperOpen && isAdmin}
         onClose={() => setIsScorekeeperOpen(false)}
         matches={matches}
         setMatches={(newMatches) => {
@@ -381,7 +428,8 @@ export default function App() {
         }}
         onFinishMatch={handleFinishMatch}
         onResetData={handleResetData}
-        onPinChange={(newPin) => broadcastUpdate(matches, teams, brand, newPin)}
+        adminEmail={adminUser?.email}
+        onLogoutAdmin={handleLogoutAdmin}
       />
 
       <ShareModal
@@ -391,9 +439,10 @@ export default function App() {
       />
 
       <DatabaseSettingsModal
-        isOpen={isDbSettingsOpen}
+        isOpen={isDbSettingsOpen && (isAdmin || isAdminRoute)}
         onClose={() => setIsDbSettingsOpen(false)}
         isConnected={isDatabaseConnected}
+        isAdmin={isAdmin}
         teams={teams}
         matches={matches}
         brand={brand}
@@ -403,9 +452,6 @@ export default function App() {
           if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
             setBrand((prev) => ({ ...prev, ...cloudData.brand }));
           }
-          if (cloudData.adminPin) {
-            localStorage.setItem('ebf_custom_pin', cloudData.adminPin);
-          }
         }}
         onConfigUpdated={() => {
           const config = getSupabaseConfig();
@@ -414,33 +460,26 @@ export default function App() {
         }}
       />
 
-      {/* Footer (extra bottom padding on mobile so MobileBottomNav never covers it) */}
+      {/* Footer (extra bottom padding on mobile so MobileBottomNav never covers it; zero admin links for fans) */}
       <footer className="border-t border-slate-200 bg-white py-6 pb-24 sm:pb-6 mt-8 sm:mt-12 text-center text-xs text-slate-400">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
             © {new Date().getFullYear()} Ethiopian Basketball Federation (EBF) • Live Portal
-            {!isAdmin ? (
-              <button
-                onClick={() => setIsAdminLoginOpen(true)}
-                className="hover:text-slate-600 transition-colors ml-2.5 underline decoration-slate-300"
-              >
-                Official Scorekeeper Login
-              </button>
-            ) : (
+            {isAdmin && (
               <span className="text-emerald-600 font-bold ml-2.5">
-                Scorekeeper Mode Active (
+                Admin Authenticated (
                 <button
                   onClick={handleLogoutAdmin}
                   className="underline hover:text-rose-600 cursor-pointer"
                 >
-                  Exit
+                  Sign Out
                 </button>
                 )
               </span>
             )}
           </div>
           <div className="font-semibold text-slate-500">
-            Powered by Antigravity • Live at <span className="text-blue-600 font-bold">ethiofightnight.pro.et</span>
+            Official Portal • <span className="text-blue-600 font-bold">ethiofightnight.pro.et</span>
           </div>
         </div>
       </footer>

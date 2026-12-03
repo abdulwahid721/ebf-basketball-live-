@@ -6,7 +6,8 @@ import {
   Upload,
   Image as ImageIcon,
   Activity,
-  KeyRound,
+  ShieldCheck,
+  LogOut,
   AlertCircle,
   Check,
 } from 'lucide-react';
@@ -25,14 +26,14 @@ export default function ScorekeeperModal({
   setBrand,
   onFinishMatch,
   onResetData,
-  onPinChange,
+  adminEmail,
+  onLogoutAdmin,
 }) {
   if (!isOpen) return null;
 
   const [adminTab, setAdminTab] = useState('matches'); // 'matches' | 'branding'
   const [selectedMatchId, setSelectedMatchId] = useState(matches[0]?.id || '');
   const [feedback, setFeedback] = useState(null);
-  const [customPin, setCustomPin] = useState(() => localStorage.getItem('ebf_custom_pin') || '1234');
 
   const activeMatch = matches.find((m) => m.id === selectedMatchId) || matches[0];
   const home = teams.find((t) => t.id === activeMatch?.homeTeamId);
@@ -122,17 +123,6 @@ export default function ScorekeeperModal({
     setTeams((prev) =>
       prev.map((t) => (t.id === teamId ? { ...t, [field]: value } : t))
     );
-  };
-
-  const handleSavePin = () => {
-    const trimmed = customPin.trim();
-    if (trimmed.length < 4) {
-      showFeedback('error', 'PIN must be at least 4 characters.');
-      return;
-    }
-    localStorage.setItem('ebf_custom_pin', trimmed);
-    onPinChange?.(trimmed);
-    showFeedback('success', 'Official Admin PIN updated & saved!');
   };
 
   return (
@@ -563,31 +553,28 @@ export default function ScorekeeperModal({
               </div>
             </div>
 
-            {/* Official Admin PIN */}
+            {/* Authenticated Official Session */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center space-x-2.5">
-                <KeyRound className="w-4 h-4 text-slate-500 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-slate-800">Official Admin PIN</div>
-                  <div className="text-[11px] text-slate-500">Change the PIN used to unlock Admin Panel</div>
+                  <div className="text-xs font-bold text-slate-800">Authenticated Official Session</div>
+                  <div className="text-[11px] text-slate-500">
+                    Signed in as <strong className="text-slate-700">{adminEmail || 'Official Admin'}</strong>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  type="text"
-                  maxLength={8}
-                  value={customPin}
-                  onChange={(e) => setCustomPin(e.target.value)}
-                  className="w-24 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={handleSavePin}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors"
-                >
-                  Save PIN
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onLogoutAdmin?.();
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
             </div>
 
           </div>
