@@ -63,7 +63,8 @@ export default function ScorekeeperModal({
   const [newHomeId, setNewHomeId] = useState(teams[0]?.id || 'gambella');
   const [newAwayId, setNewAwayId] = useState(teams[1]?.id || 'sheger');
   const [newVenue, setNewVenue] = useState('Addis Ababa Stadium Hall');
-  const [newTime, setNewTime] = useState('Today, 6:00 PM');
+  const [newMatchDay, setNewMatchDay] = useState('Thu, Dec 3, 2026');
+  const [newTime, setNewTime] = useState('6:00 PM EAT');
   const [newRound, setNewRound] = useState(5);
   const [newStatus, setNewStatus] = useState('UPCOMING');
 
@@ -136,7 +137,8 @@ export default function ScorekeeperModal({
       status: newStatus,
       quarter: newStatus === 'LIVE' ? 'Q1' : undefined,
       timeRemaining: newStatus === 'LIVE' ? '10:00' : undefined,
-      time: newTime.trim() || 'Upcoming',
+      matchDay: newMatchDay.trim() || 'Match Day',
+      time: newTime.trim() || '6:00 PM EAT',
       venue: newVenue.trim(),
       homeTeamId: newHomeId,
       awayTeamId: newAwayId,
@@ -372,12 +374,22 @@ export default function ScorekeeperModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Date / Time</label>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Match Day</label>
                       <input
                         type="text"
-                        placeholder="Today, 6:00 PM"
+                        placeholder="Thu, Dec 3, 2026"
+                        value={newMatchDay}
+                        onChange={(e) => setNewMatchDay(e.target.value)}
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Exact Time</label>
+                      <input
+                        type="text"
+                        placeholder="6:00 PM EAT"
                         value={newTime}
                         onChange={(e) => setNewTime(e.target.value)}
                         className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
@@ -588,16 +600,28 @@ export default function ScorekeeperModal({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                       <div>
                         <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
-                          Schedule / Time
+                          Match Day
+                        </label>
+                        <input
+                          type="text"
+                          value={activeMatch.matchDay || ''}
+                          onChange={(e) => updateActiveMatchField('matchDay', e.target.value)}
+                          placeholder="Thu, Dec 3, 2026"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                          Exact Time
                         </label>
                         <input
                           type="text"
                           value={activeMatch.time || ''}
                           onChange={(e) => updateActiveMatchField('time', e.target.value)}
-                          placeholder="Today, 6:00 PM"
+                          placeholder="6:00 PM EAT"
                           className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>

@@ -109,7 +109,9 @@ const matchToRow = (match) => ({
   status: match.status || 'UPCOMING',
   quarter: match.quarter || null,
   time_remaining: match.timeRemaining || null,
-  time_label: match.time || null,
+  time_label: match.matchDay
+    ? `${match.matchDay} | ${match.time || ''}`.trim()
+    : match.time || null,
   venue: match.venue || '',
   home_team_id: match.homeTeamId,
   away_team_id: match.awayTeamId,
@@ -135,13 +137,20 @@ const rowToMatch = (row) => {
     ? rawTop.performers
     : undefined;
 
+  const rawTimeLabel = row.time_label || '';
+  const hasDaySplit = rawTimeLabel.includes(' | ');
+  const [matchDay, time] = hasDaySplit
+    ? rawTimeLabel.split(' | ').map((s) => s.trim())
+    : [undefined, rawTimeLabel || undefined];
+
   return {
     id: row.id,
     round: row.round ?? 5,
     status: row.status || 'UPCOMING',
     quarter: row.quarter || undefined,
     timeRemaining: row.time_remaining || undefined,
-    time: row.time_label || undefined,
+    matchDay: matchDay || undefined,
+    time: time || undefined,
     venue: row.venue || '',
     homeTeamId: row.home_team_id,
     awayTeamId: row.away_team_id,

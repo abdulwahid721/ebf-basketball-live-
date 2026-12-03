@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, ChevronRight, Award } from 'lucide-react';
+import { MapPin, ChevronRight, Award, Calendar, Clock } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
@@ -58,7 +58,14 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
 
       {/* Matches List */}
       <div className="grid grid-cols-1 gap-6">
-        {filteredMatches.map((match) => {
+        {filteredMatches.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+              No matches in this filter yet.
+            </p>
+          </div>
+        ) : (
+          filteredMatches.map((match) => {
           const home = getTeam(match.homeTeamId);
           const away = getTeam(match.awayTeamId);
           const isLive = match.status === 'LIVE';
@@ -75,13 +82,13 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
             >
               {/* Match Card Top Banner */}
               <div
-                className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-2 border-b ${
+                className={`px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b ${
                   isLive
                     ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-900'
                     : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800'
                 }`}
               >
-                <div className="flex items-center space-x-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   {isLive ? (
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black tracking-wider uppercase">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
@@ -93,7 +100,7 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                     </span>
                   ) : (
                     <span className="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider">
-                      {match.time || t.upcomingDefault}
+                      {t.filterUpcoming}
                     </span>
                   )}
 
@@ -108,9 +115,27 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                  <span className="truncate max-w-[180px] sm:max-w-[260px]">{getVenueDisplayName(match.venue, lang)}</span>
+                {/* Match Day, Exact Time & Venue */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold min-w-0">
+                  {(match.matchDay || match.time) && (
+                    <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                      <span>{match.matchDay || 'Match Day'}</span>
+                      {match.time && (
+                        <>
+                          <span className="text-slate-300 dark:text-slate-600">•</span>
+                          <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <span className="font-bold">{match.time}</span>
+                        </>
+                      )}
+                    </span>
+                  )}
+                  {match.venue && (
+                    <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 font-medium min-w-0">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                      <span className="truncate max-w-[180px] sm:max-w-[240px]">{getVenueDisplayName(match.venue, lang)}</span>
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -298,7 +323,8 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
               </div>
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
     </div>
