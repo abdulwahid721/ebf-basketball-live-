@@ -569,3 +569,42 @@ export const INITIAL_MATCHES = [
     topScorer: 'Fikru Hailu (21 pts)',
   },
 ];
+
+export const INITIAL_NEWS = [
+  {
+    id: 'n1',
+    title: 'Round 5 Tip-Off: Gambella City Aims to Extend Unbeaten Streak',
+    category: 'Match Report',
+    date: 'Dec 3, 2026',
+    author: 'EBF Media',
+    imageUrl: '',
+    summary:
+      'League leaders Gambella City face a tough test against Sheger City in Round 5 at Addis Ababa Youth Center Stadium.',
+    content:
+      'Gambella City enters Round 5 undefeated (4-0) behind Ochalla Cham’s league-leading playmaking and Omot Gach’s inside presence. Sheger City (3-1), led by scoring leader Tolera Megersa, looks to hand Gambella their first loss of the 2018 season in front of a packed Addis Ababa crowd.',
+  },
+  {
+    id: 'n2',
+    title: 'Ethiopian Basketball Federation Launches Live Digital Portal',
+    category: 'Announcement',
+    date: 'Dec 2, 2026',
+    author: 'EBF Secretariat',
+    imageUrl: '',
+    summary:
+      'Fans across Ethiopia can now follow live quarter-by-quarter scores, standings, and team rosters in English and Amharic.',
+    content:
+      'The Ethiopian Basketball Federation has officially launched its live digital portal at ethiofightnight.pro.et. Supporters in Addis Ababa, Hawassa, Gambella, Dire Dawa, Welkite, and Harar can track real-time FIBA standings, match schedules, and player statistics directly from their phones.',
+  },
+  {
+    id: 'n3',
+    title: 'Welkite City Edges Hawassa City in Thrilling 68-65 Finish',
+    category: 'League',
+    date: 'Dec 2, 2026',
+    author: 'EBF Media',
+    imageUrl: '',
+    summary:
+      'Fikru Hailu poured in 24 points to lift Welkite City past Hawassa City at Hawassa International Gymnasium.',
+    content:
+      'In a tightly contested Round 5 opener, Welkite City held off a fourth-quarter rally from Hawassa City to secure a 68-65 road victory. Fikru Hailu led all scorers with 24 points and 5 assists.',
+  },
+];

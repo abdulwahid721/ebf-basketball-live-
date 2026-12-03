@@ -20,6 +20,7 @@ import {
 import confetti from 'canvas-confetti';
 import ClubLogo from './ClubLogo';
 import TeamsPlayersAdminTab from './admin/TeamsPlayersAdminTab';
+import { NewsAdminTab } from './admin/NewsAdminTab';
 import { resizeImageFile } from '../utils/imageResize';
 
 const QUICK_VENUES = [
@@ -42,6 +43,8 @@ export default function ScorekeeperModal({
   setTeams,
   brand,
   setBrand,
+  news,
+  setNews,
   onFinishMatch,
   onDeleteMatch,
   onDeleteTeam,
@@ -284,6 +287,16 @@ export default function ScorekeeperModal({
           >
             <ImageIcon className="w-3.5 h-3.5" />
             <span>EBF Logo</span>
+          </button>
+          <button
+            onClick={() => setAdminTab('news')}
+            className={`flex-1 py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+              adminTab === 'news'
+                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <span>News</span>
           </button>
         </div>
 
@@ -758,6 +771,10 @@ export default function ScorekeeperModal({
             onDeleteTeam={onDeleteTeam}
             showFeedback={showFeedback}
           />
+        ) : adminTab === 'news' ? (
+          <div className="mt-5">
+            <NewsAdminTab news={news} setNews={setNews} showFeedback={showFeedback} />
+          </div>
         ) : (
           /* Logos & Branding Tab */
           <div className="mt-5 space-y-6">

@@ -169,10 +169,11 @@ const rowToMatch = (row) => {
 };
 
 export async function fetchLeagueState(client) {
-  const [teamsRes, matchesRes, settingsRes] = await Promise.all([
+  const [teamsRes, matchesRes, settingsRes, newsRes] = await Promise.all([
     client.from('teams').select('*'),
     client.from('matches').select('*').order('id', { ascending: true }),
     client.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
+    client.from('app_settings').select('*').eq('id', 'news').maybeSingle(),
   ]);
 
   if (teamsRes.error) throw teamsRes.error;
@@ -183,10 +184,11 @@ export async function fetchLeagueState(client) {
     teams: teamsRes.data?.length ? teamsRes.data.map(rowToTeam) : null,
     matches: matchesRes.data?.length ? matchesRes.data.map(rowToMatch) : null,
     brand: settingsRes.data?.brand || null,
+    news: Array.isArray(newsRes.data?.brand?.items) ? newsRes.data.brand.items : null,
   };
 }
 
-export async function syncAllToSupabase(client, { teams, matches, brand }) {
+export async function syncAllToSupabase(client, { teams, matches, brand, news }) {
   const ops = [];
   if (teams?.length) {
     ops.push(client.from('teams').upsert(teams.map(teamToRow), { onConflict: 'id' }));
@@ -200,6 +202,18 @@ export async function syncAllToSupabase(client, { teams, matches, brand }) {
         {
           id: 'default',
           brand: brand || {},
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      )
+    );
+  }
+  if (Array.isArray(news)) {
+    ops.push(
+      client.from('app_settings').upsert(
+        {
+          id: 'news',
+          brand: { items: news },
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'id' }

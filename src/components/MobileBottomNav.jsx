@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Activity, Users, SlidersHorizontal } from 'lucide-react';
+import { Trophy, Activity, Users, SlidersHorizontal, Newspaper } from 'lucide-react';
 
 export default function MobileBottomNav({
   activeTab,
@@ -13,6 +13,7 @@ export default function MobileBottomNav({
     { id: 'standings', label: t.standings, icon: Trophy },
     { id: 'matches', label: t.matches, icon: Activity, hasLiveDot: isLiveMatchActive },
     { id: 'rosters', label: t.rostersShort, icon: Users },
+    { id: 'news', label: t.news || 'News', icon: Newspaper },
   ];
 
   return (

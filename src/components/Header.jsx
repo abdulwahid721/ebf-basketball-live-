@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw } from 'lucide-react';
+import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw, Newspaper } from 'lucide-react';
 
 export default function Header({
   activeTab,
@@ -97,6 +97,17 @@ export default function Header({
             >
               <Users className="w-3.5 h-3.5 hidden sm:inline" />
               <span>{t.rostersStats}</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('news')}
+              className={`px-3 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all border-b-2 flex items-center gap-1.5 ${
+                activeTab === 'news'
+                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+              }`}
+            >
+              <Newspaper className="w-3.5 h-3.5 hidden sm:inline" />
+              <span>{t.news || 'News'}</span>
             </button>
           </nav>
         </div>

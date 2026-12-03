@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { Newspaper, Calendar, User, ChevronDown, ChevronUp } from 'lucide-react';
+
+const CATEGORIES = ['ALL', 'League', 'Match Report', 'Transfers', 'Announcement'];
+
+const CATEGORY_COLORS = {
+  League: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+  'Match Report': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+  Transfers: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  Announcement: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+};
+
+export function NewsView({ news = [], t }) {
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [expandedId, setExpandedId] = useState(null);
+
+  const filteredNews = (news || []).filter(
+    (item) => selectedCategory === 'ALL' || item.category === selectedCategory
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
+            <Newspaper className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+            <span>{t.newsTitle || 'Basketball News'}</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t.newsSubtitle || 'Latest updates, match reports, and announcements from the Ethiopian Basketball Federation'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                selectedCategory === cat
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-400'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {filteredNews.length === 0 ? (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center">
+          <Newspaper className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+            {t.noNewsYet || 'No news articles published yet.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5">
+          {filteredNews.map((item) => {
+            const isExpanded = expandedId === item.id;
+            const badgeClass =
+              CATEGORY_COLORS[item.category] ||
+              'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+
+            return (
+              <article
+                key={item.id}
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              >
+                <div className="flex flex-col md:flex-row">
+                  {item.image && (
+                    <div className="md:w-72 lg:w-80 shrink-0 bg-slate-100 dark:bg-slate-800">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-48 md:h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${badgeClass}`}>
+                          {item.category || 'League'}
+                        </span>
+                        {item.date && (
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                            <Calendar className="w-3.5 h-3.5" />
+                            {item.date}
+                          </span>
+                        )}
+                        {item.author && (
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                            <User className="w-3.5 h-3.5" />
+                            {item.author}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug mb-2">
+                        {item.title}
+                      </h3>
+
+                      {item.summary && (
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {item.summary}
+                        </p>
+                      )}
+
+                      {isExpanded && item.content && (
+                        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                          {item.content}
+                        </div>
+                      )}
+                    </div>
+
+                    {item.content && (
+                      <div className="mt-4">
+                        <button
+                          onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                          <span>{isExpanded ? (t.showLess || 'Show Less') : (t.readMore || 'Read More')}</span>
+                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import Header from './components/Header';
 import StandingsTable from './components/StandingsTable';
 import MatchesView from './components/MatchesView';
 import RostersView from './components/RostersView';
+import { NewsView } from './components/NewsView';
 import ScorekeeperModal from './components/ScorekeeperModal';
 import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
@@ -15,6 +16,7 @@ import {
   ROUNDS,
   INITIAL_TEAMS,
   INITIAL_MATCHES,
+  INITIAL_NEWS,
 } from './data/mockData';
 import {
   getSupabase,
@@ -78,6 +80,16 @@ export default function App() {
     }
   });
 
+  const [news, setNews] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ebf_news_v1');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) ? parsed : INITIAL_NEWS;
+    } catch {
+      return INITIAL_NEWS;
+    }
+  });
+
   const [teams, setTeams] = useState(() => {
     try {
       const saved = localStorage.getItem('ebf_teams_v1');
@@ -111,10 +123,15 @@ export default function App() {
   const teamsRef = useRef(teams);
   const matchesRef = useRef(matches);
   const brandRef = useRef(brand);
+  const newsRef = useRef(news);
 
   useEffect(() => { teamsRef.current = teams; }, [teams]);
   useEffect(() => { matchesRef.current = matches; }, [matches]);
   useEffect(() => { brandRef.current = brand; }, [brand]);
+  useEffect(() => {
+    newsRef.current = news;
+    try { localStorage.setItem('ebf_news_v1', JSON.stringify(news)); } catch {}
+  }, [news]);
   
   // Authenticated Official Admin State (via Supabase Auth, strictly hidden from public fan view)
   const [adminUser, setAdminUser] = useState(null);
@@ -287,7 +304,7 @@ export default function App() {
   }, [dbConfigVersion]);
 
   // Broadcast live & persist to Supabase Postgres
-  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brandRef.current) => {
+  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brandRef.current, updatedNews = newsRef.current) => {
     const client = getSupabase();
     if (!client) return;
 
@@ -313,6 +330,7 @@ export default function App() {
           teams: updatedTeams,
           matches: updatedMatches,
           brand: updatedBrand,
+          news: updatedNews,
         });
         setSyncStatus('saved');
         // Notify connected fans to pull fresh DB state (teams/logos/matches)
@@ -524,6 +542,8 @@ export default function App() {
             onSelectTeam={handleSelectTeam}
             isAdmin={isAdmin}
           />
+        ) : activeTab === 'news' ? (
+          <NewsView news={news} t={t} />
         ) : (
           <RostersView
             teams={fullStandingsTeams}
@@ -591,6 +611,14 @@ export default function App() {
           setBrand((prev) => {
             const resolved = typeof newBrand === 'function' ? newBrand(prev) : newBrand;
             broadcastUpdate(matchesRef.current, teamsRef.current, resolved);
+            return resolved;
+          });
+        }}
+        news={news}
+        setNews={(newNews) => {
+          setNews((prev) => {
+            const resolved = typeof newNews === 'function' ? newNews(prev) : newNews;
+            broadcastUpdate(matchesRef.current, teamsRef.current, brandRef.current, resolved);
             return resolved;
           });
         }}
