@@ -304,6 +304,77 @@ export default function LineupsView({
         </form>
       )}
 
+      {/* NBA-Style Basketball Court with Starting 5 Players */}
+      <div className="bg-[#c88a4b] dark:bg-[#a66e38] rounded-2xl border-4 border-[#05080f] shadow-xl overflow-hidden relative">
+        {/* Court Markings */}
+        <div className="relative w-full min-h-[300px] sm:min-h-[340px] flex items-stretch">
+          {/* Center Court Line & Circle */}
+          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-white/80 pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-white/80 bg-[#1D428A]/30 flex items-center justify-center pointer-events-none">
+            <span className="font-nba text-xs font-extrabold text-white/90 tracking-widest">EBF</span>
+          </div>
+
+          {/* Left Key / Paint (Home) */}
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-20 sm:w-28 h-32 sm:h-36 border-2 border-l-0 border-white/80 bg-[#1D428A]/25 pointer-events-none" />
+          {/* Right Key / Paint (Away) */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 w-20 sm:w-28 h-32 sm:h-36 border-2 border-r-0 border-white/80 bg-[#C8102E]/25 pointer-events-none" />
+
+          {/* Home Starting 5 (Left Half-Court) */}
+          <div className="w-1/2 p-3 sm:p-5 flex flex-col justify-between relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1D428A] text-white text-[10px] font-black uppercase tracking-wider self-start shadow">
+              <span>{home.shortName} • HOME</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 my-auto py-3">
+              {homeSplit.starters.map((p, idx) => (
+                <div
+                  key={p.id}
+                  className={`flex items-center gap-2 bg-[#05080f]/85 backdrop-blur-sm text-white px-2.5 py-1.5 rounded-xl border border-white/20 shadow-md ${
+                    idx === 4 ? 'col-span-2 justify-self-center' : ''
+                  }`}
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#1D428A] text-white font-black text-[11px] flex items-center justify-center shrink-0">
+                    #{p.num}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold truncate">
+                      {lang === 'am' ? (p.nameAm || p.name) : (p.name || p.nameAm)}
+                    </div>
+                    <div className="text-[9px] font-bold text-amber-300 uppercase">{p.pos}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Away Starting 5 (Right Half-Court) */}
+          <div className="w-1/2 p-3 sm:p-5 flex flex-col justify-between relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C8102E] text-white text-[10px] font-black uppercase tracking-wider self-end shadow">
+              <span>{away.shortName} • AWAY</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 my-auto py-3">
+              {awaySplit.starters.map((p, idx) => (
+                <div
+                  key={p.id}
+                  className={`flex items-center gap-2 bg-[#05080f]/85 backdrop-blur-sm text-white px-2.5 py-1.5 rounded-xl border border-white/20 shadow-md ${
+                    idx === 4 ? 'col-span-2 justify-self-center' : ''
+                  }`}
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#C8102E] text-white font-black text-[11px] flex items-center justify-center shrink-0">
+                    #{p.num}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold truncate">
+                      {lang === 'am' ? (p.nameAm || p.name) : (p.name || p.nameAm)}
+                    </div>
+                    <div className="text-[9px] font-bold text-amber-300 uppercase">{p.pos}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Home vs Away Lineups */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {renderTeamColumn(home, homeSplit, 'Home Team')}
