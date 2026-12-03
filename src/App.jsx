@@ -412,12 +412,13 @@ export default function App() {
             matches={matches}
             teams={teams}
             t={t}
+            lang={lang}
             onQuickScore={handleQuickScore}
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
             isAdmin={isAdmin}
           />
         ) : (
-          <RostersView teams={teams} t={t} />
+          <RostersView teams={teams} t={t} lang={lang} />
         )}
       </main>
 

@@ -1,3 +1,56 @@
+export const TEAM_NAMES_AM = {
+  gambella: 'ጋምቤላ ከተማ',
+  sheger: 'ሸገር ከተማ',
+  welkite: 'ወልቂጤ ከተማ',
+  'sports-academy': 'የኢትዮጵያ ስፖርት አካዳሚ',
+  hawassa: 'ሀዋሳ ከተማ',
+  'addis-ababa': 'አዲስ አበባ ከተማ',
+  'dire-dawa': 'ድሬዳዋ ከተማ',
+  harar: 'ሐረር ከተማ',
+};
+
+export const TEAM_NAMES_EN_DEFAULT = {
+  gambella: 'Gambella City',
+  sheger: 'Sheger City',
+  welkite: 'Welkite City',
+  'sports-academy': 'Ethiopian Sports Academy',
+  hawassa: 'Hawassa City',
+  'addis-ababa': 'Addis Ababa City',
+  'dire-dawa': 'Dire Dawa City',
+  harar: 'Harar City',
+};
+
+export const VENUE_NAMES_AM = {
+  'Addis Ababa Youth Center Stadium': 'አዲስ አበባ ወጣቶች ማዕከል ስታዲየም',
+  'Hawassa International Gymnasium': 'ሀዋሳ ዓለም አቀፍ ጂምናዚየም',
+  'Abebe Bikila Stadium Hall': 'አበበ ቢቂላ ስታዲየም አዳራሽ',
+  'Dire Dawa Sports Complex': 'ድሬዳዋ ስፖርት ኮምፕሌክስ',
+  'Addis Ababa Stadium Hall': 'አዲስ አበባ ስታዲየም አዳራሽ',
+  'Gambella Stadium Court': 'ጋምቤላ ስታዲየም',
+  'Sheger Sports Complex': 'ሸገር ስፖርት ኮምፕሌክስ',
+  'Harar Jugol Arena': 'ሐረር ጀጎል አሬና',
+};
+
+export function getTeamDisplayName(team, lang) {
+  if (!team) return '';
+  if (lang === 'am') {
+    if (team.nameAm) return team.nameAm;
+    const defaultEn = TEAM_NAMES_EN_DEFAULT[team.id];
+    if (TEAM_NAMES_AM[team.id] && (!defaultEn || team.name === defaultEn)) {
+      return TEAM_NAMES_AM[team.id];
+    }
+  }
+  return team.name;
+}
+
+export function getVenueDisplayName(venue, lang) {
+  if (!venue) return '';
+  if (lang === 'am' && VENUE_NAMES_AM[venue]) {
+    return VENUE_NAMES_AM[venue];
+  }
+  return venue;
+}
+
 export const TRANSLATIONS = {
   en: {
     standings: 'Standings',

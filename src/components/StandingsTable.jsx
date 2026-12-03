@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Share2, Image, ChevronDown, Star, Check } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import ClubLogo from './ClubLogo';
+import { getTeamDisplayName } from '../i18n/translations';
 
 export default function StandingsTable({
   teams,
@@ -317,7 +318,7 @@ export default function StandingsTable({
                       <div className="flex items-center space-x-2 sm:space-x-3">
                         <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="sm" />
                         <span className="font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate max-w-[115px] sm:max-w-none">
-                          {team.name}
+                          {getTeamDisplayName(team, lang)}
                         </span>
                       </div>
                     </td>

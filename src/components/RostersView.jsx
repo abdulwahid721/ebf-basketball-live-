@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Users, Trophy, Search } from 'lucide-react';
 import ClubLogo from './ClubLogo';
+import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
-export default function RostersView({ teams, t }) {
+export default function RostersView({ teams, t, lang }) {
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0]?.id || 'gambella');
   const [searchQuery, setSearchQuery] = useState('');
   const [statCategory, setStatCategory] = useState('PTS'); // PTS, REB, AST
@@ -177,7 +178,7 @@ export default function RostersView({ teams, t }) {
                 }`}
               >
                 <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="xs" />
-                <span>{team.name}</span>
+                <span>{getTeamDisplayName(team, lang)}</span>
               </button>
             );
           })}
@@ -190,7 +191,7 @@ export default function RostersView({ teams, t }) {
               <ClubLogo teamId={selectedTeam.id} logoUrl={selectedTeam.logoUrl} size="lg" />
               <div>
                 <h4 className="text-lg font-black text-slate-900 dark:text-slate-100 leading-tight">
-                  {selectedTeam.name}
+                  {getTeamDisplayName(selectedTeam, lang)}
                 </h4>
                 <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 flex flex-wrap gap-x-3 gap-y-1">
                   <span>
@@ -198,7 +199,7 @@ export default function RostersView({ teams, t }) {
                   </span>
                   <span>•</span>
                   <span>
-                    {t.homeArena}: <strong className="text-slate-800 dark:text-slate-200">{selectedTeam.arena || 'Regional Stadium'}</strong>
+                    {t.homeArena}: <strong className="text-slate-800 dark:text-slate-200">{getVenueDisplayName(selectedTeam.arena, lang) || 'Regional Stadium'}</strong>
                   </span>
                 </div>
               </div>
@@ -240,7 +241,7 @@ export default function RostersView({ teams, t }) {
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="font-bold text-slate-900 dark:text-slate-100">{player.name}</div>
-                    <div className="text-[11px] text-slate-400 dark:text-slate-500">{selectedTeam.name}</div>
+                    <div className="text-[11px] text-slate-400 dark:text-slate-500">{getTeamDisplayName(selectedTeam, lang)}</div>
                   </td>
                   <td className="py-3.5 px-3 text-center">
                     <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[10px]">

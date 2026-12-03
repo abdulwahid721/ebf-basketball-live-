@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { MapPin, ChevronRight } from 'lucide-react';
 import ClubLogo from './ClubLogo';
+import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
-export default function MatchesView({ matches, teams, t, onQuickScore, onOpenScorekeeper, isAdmin = false }) {
+export default function MatchesView({ matches, teams, t, lang, onQuickScore, onOpenScorekeeper, isAdmin = false }) {
   const [filter, setFilter] = useState('ALL');
 
   const getTeam = (id) =>
@@ -105,7 +106,7 @@ export default function MatchesView({ matches, teams, t, onQuickScore, onOpenSco
 
                 <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                  <span className="truncate max-w-[180px] sm:max-w-[260px]">{match.venue}</span>
+                  <span className="truncate max-w-[180px] sm:max-w-[260px]">{getVenueDisplayName(match.venue, lang)}</span>
                 </div>
               </div>
 
@@ -117,7 +118,7 @@ export default function MatchesView({ matches, teams, t, onQuickScore, onOpenSco
                   <div className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-end gap-1.5 md:gap-4 text-center md:text-right">
                     <div className="order-2 md:order-1 min-w-0 w-full md:w-auto">
                       <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight line-clamp-2 md:line-clamp-none">
-                        {home.name}
+                        {getTeamDisplayName(home, lang)}
                       </h3>
                       <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 font-semibold">{home.shortName}</div>
                     </div>
@@ -161,7 +162,7 @@ export default function MatchesView({ matches, teams, t, onQuickScore, onOpenSco
                     </div>
                     <div className="min-w-0 w-full md:w-auto">
                       <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight line-clamp-2 md:line-clamp-none">
-                        {away.name}
+                        {getTeamDisplayName(away, lang)}
                       </h3>
                       <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 font-semibold">{away.shortName}</div>
                     </div>
@@ -186,7 +187,7 @@ export default function MatchesView({ matches, teams, t, onQuickScore, onOpenSco
                         </thead>
                         <tbody className="divide-y divide-slate-50 dark:divide-slate-800 font-medium">
                           <tr>
-                            <td className="text-left py-1 text-slate-700 dark:text-slate-200 font-bold">{home.name}</td>
+                            <td className="text-left py-1 text-slate-700 dark:text-slate-200 font-bold">{getTeamDisplayName(home, lang)}</td>
                             <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[0]}</td>
                             <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[1]}</td>
                             <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[2]}</td>
@@ -194,7 +195,7 @@ export default function MatchesView({ matches, teams, t, onQuickScore, onOpenSco
                             <td className="py-1 font-extrabold text-slate-900 dark:text-white">{match.homeScore}</td>
                           </tr>
                           <tr>
-                            <td className="text-left py-1 text-slate-700 dark:text-slate-200 font-bold">{away.name}</td>
+                            <td className="text-left py-1 text-slate-700 dark:text-slate-200 font-bold">{getTeamDisplayName(away, lang)}</td>
                             <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[0]}</td>
                             <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[1]}</td>
                             <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[2]}</td>
