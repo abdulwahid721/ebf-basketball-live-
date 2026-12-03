@@ -9,6 +9,7 @@ import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
 import OfficialAuthModal from './components/OfficialAuthModal';
 import MobileBottomNav from './components/MobileBottomNav';
+import ScoreboardTicker from './components/ScoreboardTicker';
 import SplashLoader from './components/SplashLoader';
 import {
   INITIAL_LEAGUES,
@@ -507,6 +508,14 @@ export default function App() {
         onOpenDatabaseSettings={() => setIsDbSettingsOpen(true)}
         isLiveMatchActive={isLiveMatchActive}
         isDatabaseConnected={isDatabaseConnected}
+      />
+
+      {/* NBA-Style Live Scoreboard Ticker */}
+      <ScoreboardTicker
+        matches={matches}
+        teams={fullStandingsTeams}
+        t={t}
+        onSelectMatch={() => setActiveTab('matches')}
       />
 
       {/* Main Container */}

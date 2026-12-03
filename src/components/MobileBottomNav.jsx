@@ -19,7 +19,7 @@ export default function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile navigation"
-      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)] transition-colors"
+      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#05080f]/95 backdrop-blur-xl border-t border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.3)] pb-[env(safe-area-inset-bottom)] text-white"
     >
       <div className="flex items-center justify-around h-16 px-2">
         {navItems.map((item) => {
@@ -31,23 +31,23 @@ export default function MobileBottomNav({
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors relative active:scale-95 ${
-                isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <div className="relative">
-                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
+                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5] text-[#ff3b5c]' : 'stroke-2'}`} />
                 {item.hasLiveDot && (
                   <span className="absolute -top-0.5 -right-1.5 flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ff3b5c] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff3b5c]"></span>
                   </span>
                 )}
               </div>
-              <span className={`text-[11px] mt-1 tracking-tight ${isActive ? 'font-extrabold' : 'font-semibold'}`}>
+              <span className={`text-[11px] mt-1 tracking-tight ${isActive ? 'font-extrabold text-white' : 'font-semibold'}`}>
                 {item.label}
               </span>
               {isActive && (
-                <span className="absolute top-0 w-8 h-0.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                <span className="absolute top-0 w-8 h-0.5 rounded-full bg-[#C8102E]"></span>
               )}
             </button>
           );

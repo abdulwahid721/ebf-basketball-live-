@@ -22,8 +22,8 @@ export function NewsView({ news = [], t, lang = 'en' }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Newspaper className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <h2 className="font-nba text-2xl sm:text-3xl font-extrabold tracking-wider uppercase text-slate-900 dark:text-white flex items-center gap-2.5">
+            <Newspaper className="w-6 h-6 text-[#C8102E]" />
             <span>{t.newsTitle || 'Basketball News'}</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -38,8 +38,8 @@ export function NewsView({ news = [], t, lang = 'en' }) {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
                 selectedCategory === cat
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-400'
+                  ? 'bg-[#1D428A] text-white shadow-sm'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-[#1D428A]'
               }`}
             >
               {cat}
@@ -101,7 +101,7 @@ export function NewsView({ news = [], t, lang = 'en' }) {
                         )}
                       </div>
 
-                      <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug mb-2">
+                      <h3 className="font-nba text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-wide uppercase leading-snug mb-2">
                         {displayTitle}
                       </h3>
 

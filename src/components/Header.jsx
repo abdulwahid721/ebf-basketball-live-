@@ -28,9 +28,9 @@ export default function Header({
       : brand?.subtitle || t.leagueSubtitleDefault;
 
   return (
-    <header className="bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-40 shadow-sm pt-[env(safe-area-inset-top)] transition-colors">
-      <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" />
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 flex items-center justify-between h-14 sm:h-16 gap-2">
+    <header className="bg-[#05080f]/95 backdrop-blur-xl border-b border-slate-800/90 sticky top-0 z-40 shadow-lg pt-[env(safe-area-inset-top)] text-white">
+      <div className="h-1 w-full bg-gradient-to-r from-[#1D428A] via-[#C8102E] to-[#1D428A]" />
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between h-14 sm:h-16 gap-2">
         
         {/* Brand / Logo & Navigation */}
         <div className="flex items-center space-x-3 sm:space-x-8 min-w-0">
@@ -51,65 +51,46 @@ export default function Header({
             </div>
             
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 tracking-tight flex items-center gap-1.5 truncate">
+              <div className="font-nba text-base sm:text-xl font-extrabold text-white tracking-wider uppercase flex items-center gap-2 truncate">
                 <span className="truncate">{navTitle}</span>
-                <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">
+                <span className="text-[9px] sm:text-[10px] font-sans uppercase font-black tracking-widest px-1.5 py-0.5 rounded bg-[#C8102E] text-white shrink-0">
                   {t.live}
                 </span>
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+              <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">
                 {subtitle}
               </div>
             </div>
           </div>
 
           {/* Desktop Navigation Links (Mobile uses MobileBottomNav) */}
-          <nav className="hidden sm:flex items-center space-x-2">
-            <button
-              onClick={() => setActiveTab('standings')}
-              className={`px-3 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all border-b-2 ${
-                activeTab === 'standings'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
-            >
-              {t.standings}
-            </button>
-            <button
-              onClick={() => setActiveTab('matches')}
-              className={`px-3 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all border-b-2 flex items-center gap-1.5 ${
-                activeTab === 'matches'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
-            >
-              {t.matches}
-              {isLiveMatchActive && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab('rosters')}
-              className={`px-3 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all border-b-2 flex items-center gap-1.5 ${
-                activeTab === 'rosters'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5 hidden sm:inline" />
-              <span>{t.rostersStats}</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('news')}
-              className={`px-3 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all border-b-2 flex items-center gap-1.5 ${
-                activeTab === 'news'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
-            >
-              <Newspaper className="w-3.5 h-3.5 hidden sm:inline" />
-              <span>{t.news || 'News'}</span>
-            </button>
+          <nav className="hidden sm:flex items-center space-x-1">
+            {[
+              { id: 'standings', label: t.standings },
+              { id: 'matches', label: t.matches, liveDot: isLiveMatchActive },
+              { id: 'rosters', label: t.rostersStats, icon: Users },
+              { id: 'news', label: t.news || 'News', icon: Newspaper },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`font-nba px-3.5 py-2 text-sm sm:text-base font-bold tracking-wider uppercase transition-all border-b-2 flex items-center gap-1.5 ${
+                    isActive
+                      ? 'border-[#C8102E] text-white'
+                      : 'border-transparent text-slate-400 hover:text-white hover:border-slate-600'
+                  }`}
+                >
+                  {Icon && <Icon className="w-3.5 h-3.5 hidden lg:inline" />}
+                  <span>{item.label}</span>
+                  {item.liveDot && (
+                    <span className="w-2 h-2 rounded-full bg-[#ff3b5c] animate-pulse" />
+                  )}
+                </button>
+              );
+            })}
           </nav>
         </div>
 

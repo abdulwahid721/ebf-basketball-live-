@@ -39,9 +39,9 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                 filter === f
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  ? 'bg-[#1D428A] text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
@@ -76,8 +76,8 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
               key={match.id}
               className={`bg-white dark:bg-slate-900 rounded-2xl border transition-all overflow-hidden ${
                 isLive
-                  ? 'border-emerald-300 dark:border-emerald-700 shadow-md ring-1 ring-emerald-200 dark:ring-emerald-900'
-                  : 'border-slate-200 dark:border-slate-800 shadow-sm hover:shadow'
+                  ? 'border-[#C8102E]/60 shadow-lg ring-1 ring-[#C8102E]/20'
+                  : 'border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md'
               }`}
             >
               {/* Match Card Top Banner */}
@@ -90,7 +90,7 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {isLive ? (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black tracking-wider uppercase">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C8102E] text-white text-[10px] font-black tracking-wider uppercase">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
                       {t.live}
                     </div>
@@ -169,14 +169,14 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                       </div>
                     ) : (
                       <div className="flex items-center justify-center space-x-1.5 sm:space-x-3">
-                        <span className={`text-2xl sm:text-3xl md:text-4xl font-black tabular-nums ${
-                          match.homeScore > match.awayScore ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
+                        <span className={`font-nba text-3xl sm:text-4xl md:text-5xl font-extrabold tabular-nums ${
+                          match.homeScore > match.awayScore ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'
                         }`}>
                           {match.homeScore}
                         </span>
                         <span className="text-slate-300 dark:text-slate-600 font-bold text-lg sm:text-2xl">-</span>
-                        <span className={`text-2xl sm:text-3xl md:text-4xl font-black tabular-nums ${
-                          match.awayScore > match.homeScore ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
+                        <span className={`font-nba text-3xl sm:text-4xl md:text-5xl font-extrabold tabular-nums ${
+                          match.awayScore > match.homeScore ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'
                         }`}>
                           {match.awayScore}
                         </span>

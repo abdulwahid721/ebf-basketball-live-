@@ -75,10 +75,11 @@ export default function StandingsTable({
   return (
     <div className="space-y-6">
       
-      {/* Top Banner Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3 transition-colors">
-        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
-          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+      {/* NBA Broadcast Hero Banner */}
+      <div className="bg-gradient-to-r from-[#05080f] via-[#0d1b3e] to-[#1D428A] rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-lg flex items-center justify-between gap-3 text-white relative overflow-hidden">
+        <div className="absolute -right-12 -top-12 w-48 h-48 bg-[#C8102E]/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 relative z-10">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white border-2 border-white/20 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
             <img
               src={brand?.logoUrl || '/ebf-logo.jpg'}
               alt="Ethiopian Basketball Federation Logo"
@@ -86,18 +87,18 @@ export default function StandingsTable({
             />
           </div>
           <div className="min-w-0">
-            <h1 className="text-base sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
+            <h1 className="font-nba text-xl sm:text-3xl font-extrabold text-white tracking-wider uppercase truncate">
               {bannerTitle}
             </h1>
-            <p className="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 font-medium truncate">
+            <p className="text-[11px] sm:text-sm text-slate-300 font-medium truncate">
               {bannerSubtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center shrink-0">
-          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] sm:text-xs font-bold tracking-wide uppercase">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        <div className="flex items-center shrink-0 relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C8102E] text-white text-[10px] sm:text-xs font-black tracking-widest uppercase shadow-md">
+            <span className="w-2 h-2 rounded-full bg-white animate-ping"></span>
             <span className="hidden sm:inline">{t.live.toUpperCase()} • {t.round.toUpperCase()} 5</span>
             <span className="sm:hidden">{t.live.toUpperCase()}</span>
           </div>
@@ -159,7 +160,7 @@ export default function StandingsTable({
                 <button
                   key={round.id}
                   onClick={() => setSelectedRound(round)}
-                  className="snap-start shrink-0 px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs tracking-tight shadow-sm text-center flex flex-col items-center justify-center transition-all min-w-[86px] sm:min-w-[90px]"
+                  className="snap-start shrink-0 px-4 py-2 rounded-xl bg-[#1D428A] text-white font-bold text-xs tracking-tight shadow-md text-center flex flex-col items-center justify-center transition-all min-w-[86px] sm:min-w-[90px] ring-2 ring-[#1D428A]/30"
                 >
                   <span className="text-[10px] sm:text-[11px]">{round.season}</span>
                   <span className="text-xs sm:text-sm font-extrabold">{rLabel}</span>
@@ -293,6 +294,7 @@ export default function StandingsTable({
                 <th className="py-3 px-2.5 sm:px-3 text-center">{t.gp}</th>
                 <th className="py-3 px-2.5 sm:px-3 text-center">{t.w}</th>
                 <th className="py-3 px-2.5 sm:px-3 text-center">{t.l}</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">WIN%</th>
                 <th className="py-3 px-2.5 sm:px-3 text-center">{t.pf}</th>
                 <th className="py-3 px-2.5 sm:px-3 text-center">{t.pa}</th>
                 <th className="py-3 px-2.5 sm:px-3 text-center">{t.pd}</th>
@@ -304,12 +306,16 @@ export default function StandingsTable({
               {sortedTeams.map((team, index) => {
                 const rank = index + 1;
                 const isTopThree = rank <= 3;
+                const isPlayoffCutoff = rank === 4;
+                const winPct = team.gp > 0 ? (team.w / team.gp).toFixed(3).replace(/^0/, '') : '.000';
 
                 return (
                   <tr
                     key={team.id}
                     onClick={() => onSelectTeam?.(team.id)}
-                    className="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors group bg-white dark:bg-slate-900 cursor-pointer"
+                    className={`hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors group bg-white dark:bg-slate-900 cursor-pointer ${
+                      rank <= 4 ? 'border-l-4 border-l-[#1D428A] dark:border-l-blue-500' : ''
+                    } ${isPlayoffCutoff ? 'border-b-2 border-dashed border-[#C8102E]/40' : ''}`}
                     title="View team squad & stats"
                   >
                     <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-center font-bold sticky left-0 bg-white dark:bg-slate-900 group-hover:bg-blue-50/40 dark:group-hover:bg-slate-800/60 z-10">
@@ -333,10 +339,11 @@ export default function StandingsTable({
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 font-semibold">{team.gp}</td>
-                    <td className="py-3.5 px-3 text-center text-slate-800 dark:text-slate-100 font-semibold">{team.w}</td>
-                    <td className="py-3.5 px-3 text-center text-slate-800 dark:text-slate-100 font-semibold">{team.l}</td>
-                    <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300">{team.pf}</td>
+                    <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 font-semibold tabular-nums">{team.gp}</td>
+                    <td className="py-3.5 px-3 text-center text-slate-800 dark:text-slate-100 font-semibold tabular-nums">{team.w}</td>
+                    <td className="py-3.5 px-3 text-center text-slate-800 dark:text-slate-100 font-semibold tabular-nums">{team.l}</td>
+                    <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 font-semibold tabular-nums">{winPct}</td>
+                    <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 tabular-nums">{team.pf}</td>
                     <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300">{team.pa}</td>
 
                     <td className="py-3.5 px-3 text-center font-semibold">

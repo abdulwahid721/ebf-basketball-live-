@@ -61,9 +61,9 @@ export default function RostersView({
   return (
     <div className="space-y-6 sm:space-y-8 animate-fadeIn">
       
-      {/* Top Section: League Leaders Banner (Vertical Stack) */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-3xl p-5 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      {/* Top Section: NBA League Leaders Banner */}
+      <div className="bg-gradient-to-br from-[#05080f] via-[#0d1b3e] to-[#1D428A] rounded-3xl p-5 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+        <div className="absolute right-0 top-0 w-96 h-96 bg-[#C8102E]/15 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-700/60">
           <div>
@@ -71,7 +71,7 @@ export default function RostersView({
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               <span>{t.leadersBadge}</span>
             </div>
-            <h2 className="text-xl sm:text-3xl font-black tracking-tight">
+            <h2 className="font-nba text-2xl sm:text-4xl font-extrabold tracking-wider uppercase">
               {t.leadersHeading}
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">

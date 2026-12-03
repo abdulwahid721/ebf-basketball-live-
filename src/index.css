@@ -10,6 +10,11 @@ body {
   overscroll-behavior-y: contain;
 }
 
+.font-nba {
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: 0.02em;
+}
+
 button,
 a,
 select,
@@ -35,9 +40,15 @@ input {
   ::-webkit-scrollbar-track {
     background: #f1f5f9;
   }
+  .dark ::-webkit-scrollbar-track {
+    background: #0b1120;
+  }
   ::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 4px;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: #334155;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
