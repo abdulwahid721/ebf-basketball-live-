@@ -557,7 +557,18 @@ export default function App() {
         ) : activeTab === 'news' ? (
           <NewsView news={news} t={t} lang={lang} />
         ) : activeTab === 'developer' ? (
-          <DeveloperView t={t} lang={lang} />
+          <DeveloperView
+            t={t}
+            brand={brand}
+            setBrand={(newBrand) => {
+              setBrand((prev) => {
+                const resolved = typeof newBrand === 'function' ? newBrand(prev) : newBrand;
+                broadcastUpdate(matchesRef.current, teamsRef.current, resolved);
+                return resolved;
+              });
+            }}
+            isAdmin={isAdmin}
+          />
         ) : (
           <RostersView
             teams={fullStandingsTeams}
