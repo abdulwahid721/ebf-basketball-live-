@@ -169,20 +169,28 @@ const rowToMatch = (row) => {
 };
 
 export async function fetchLeagueState(client) {
-  const [teamsRes, matchesRes, settingsRes, newsRes] = await Promise.all([
+  const [teamsRes, matchesRes, settingsRes, newsRes, leagueMapRes] = await Promise.all([
     client.from('teams').select('*'),
     client.from('matches').select('*').order('id', { ascending: true }),
     client.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
     client.from('app_settings').select('*').eq('id', 'news').maybeSingle(),
+    client.from('app_settings').select('*').eq('id', 'league_map').maybeSingle(),
   ]);
 
   if (teamsRes.error) throw teamsRes.error;
   if (matchesRes.error) throw matchesRes.error;
   if (settingsRes.error) throw settingsRes.error;
 
+  const teamLeagues = leagueMapRes.data?.brand?.teamLeagues || {};
+  const matchLeagues = leagueMapRes.data?.brand?.matchLeagues || {};
+
   return {
-    teams: teamsRes.data?.length ? teamsRes.data.map(rowToTeam) : null,
-    matches: matchesRes.data?.length ? matchesRes.data.map(rowToMatch) : null,
+    teams: teamsRes.data?.length
+      ? teamsRes.data.map((row) => ({ ...rowToTeam(row), leagueId: teamLeagues[row.id] || 'men' }))
+      : null,
+    matches: matchesRes.data?.length
+      ? matchesRes.data.map((row) => ({ ...rowToMatch(row), leagueId: matchLeagues[row.id] || 'men' }))
+      : null,
     brand: settingsRes.data?.brand || null,
     news: Array.isArray(newsRes.data?.brand?.items) ? newsRes.data.brand.items : null,
   };
@@ -195,6 +203,20 @@ export async function syncAllToSupabase(client, { teams, matches, brand, news })
   }
   if (matches?.length) {
     ops.push(client.from('matches').upsert(matches.map(matchToRow), { onConflict: 'id' }));
+  }
+  if (teams?.length || matches?.length) {
+    const teamLeagues = Object.fromEntries((teams || []).map((t) => [t.id, t.leagueId || 'men']));
+    const matchLeagues = Object.fromEntries((matches || []).map((m) => [m.id, m.leagueId || 'men']));
+    ops.push(
+      client.from('app_settings').upsert(
+        {
+          id: 'league_map',
+          brand: { teamLeagues, matchLeagues },
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      )
+    );
   }
   if (brand) {
     ops.push(
