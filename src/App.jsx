@@ -522,7 +522,7 @@ export default function App() {
     localStorage.removeItem('ebf_teams_v1');
     localStorage.removeItem('ebf_matches_v3');
 
-    // Preserve all clubs (Men's, Women's, U-20 Youth), logos, and rosters while resetting standings stats to 0
+    // Preserve all clubs (Men's, Women's, U-20 Youth), logos, and rosters while resetting standings & player stats to 0
     const resetTeams = teamsRef.current.map((tm) => ({
       ...tm,
       gp: 0,
@@ -533,11 +533,27 @@ export default function App() {
       pd: 0,
       form: [],
       pts: 0,
+      roster: (tm.roster || []).map((p) => ({
+        ...p,
+        ppg: 0,
+        rpg: 0,
+        apg: 0,
+        spg: 0,
+      })),
+    }));
+
+    const resetMatches = matchesRef.current.map((m) => ({
+      ...m,
+      status: 'UPCOMING',
+      homeScore: 0,
+      awayScore: 0,
+      quarters: { home: [0, 0, 0, 0], away: [0, 0, 0, 0] },
+      topScorer: '',
     }));
 
     setTeams(resetTeams);
-    setMatches(INITIAL_MATCHES);
-    broadcastUpdate(INITIAL_MATCHES, resetTeams, brandRef.current);
+    setMatches(resetMatches);
+    broadcastUpdate(resetMatches, resetTeams, brandRef.current);
   };
 
   const handleTabChange = (nextTab) => {
