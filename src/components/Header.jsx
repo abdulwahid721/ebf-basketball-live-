@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw, Newspaper, Code2 } from 'lucide-react';
+import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw, Newspaper, Code2, ArrowLeftRight } from 'lucide-react';
 
 export default function Header({
   activeTab,
@@ -68,6 +68,7 @@ export default function Header({
             {[
               { id: 'standings', label: t.standings },
               { id: 'matches', label: t.matches, liveDot: isLiveMatchActive },
+              { id: 'lineups', label: t.lineups || 'Lineups', icon: ArrowLeftRight },
               { id: 'rosters', label: t.rostersStats, icon: Users },
               { id: 'news', label: t.news || 'News', icon: Newspaper },
               { id: 'developer', label: t.developer || 'Developer', icon: Code2 },

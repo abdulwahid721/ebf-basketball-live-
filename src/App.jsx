@@ -3,6 +3,7 @@ import Header from './components/Header';
 import StandingsTable from './components/StandingsTable';
 import MatchesView from './components/MatchesView';
 import RostersView from './components/RostersView';
+import LineupsView from './components/LineupsView';
 import { NewsView } from './components/NewsView';
 import DeveloperView from './components/DeveloperView';
 import ScorekeeperModal from './components/ScorekeeperModal';
@@ -604,6 +605,25 @@ export default function App() {
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
             onSelectTeam={handleSelectTeam}
             isAdmin={isAdmin}
+          />
+        ) : activeTab === 'lineups' ? (
+          <LineupsView
+            matches={leagueMatches}
+            teams={fullStandingsTeams}
+            t={t}
+            lang={lang}
+            isAdmin={isAdmin}
+            onUpdateMatchLineup={(matchId, updatedLineups, updatedSubs) => {
+              setMatches((prev) => {
+                const updated = prev.map((m) =>
+                  m.id === matchId
+                    ? { ...m, lineups: updatedLineups, substitutions: updatedSubs }
+                    : m
+                );
+                broadcastUpdate(updated, teamsRef.current, brandRef.current);
+                return updated;
+              });
+            }}
           />
         ) : activeTab === 'news' ? (
           <NewsView news={news} t={t} lang={lang} />
