@@ -90,7 +90,7 @@ export default function App() {
 
   const [matches, setMatches] = useState(() => {
     try {
-      const saved = localStorage.getItem('ebf_matches_v2');
+      const saved = localStorage.getItem('ebf_matches_v3');
       const parsed = saved ? JSON.parse(saved) : null;
       return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_MATCHES;
     } catch {
@@ -165,7 +165,7 @@ export default function App() {
   }, [teams]);
 
   useEffect(() => {
-    localStorage.setItem('ebf_matches_v2', JSON.stringify(matches));
+    localStorage.setItem('ebf_matches_v3', JSON.stringify(matches));
   }, [matches]);
 
   // Real-time Supabase Auth + Data Load + Subscription
@@ -261,7 +261,7 @@ export default function App() {
     // Cross-tab instant sync on same device via localStorage events
     const handleStorageSync = (e) => {
       try {
-        if (e.key === 'ebf_matches_v2' && e.newValue) {
+        if (e.key === 'ebf_matches_v3' && e.newValue) {
           setMatches(JSON.parse(e.newValue));
         } else if (e.key === 'ebf_teams_v1' && e.newValue) {
           setTeams(JSON.parse(e.newValue));
@@ -442,7 +442,7 @@ export default function App() {
 
   const handleResetData = () => {
     localStorage.removeItem('ebf_teams_v1');
-    localStorage.removeItem('ebf_matches_v2');
+    localStorage.removeItem('ebf_matches_v3');
     localStorage.removeItem('ebf_brand_v1');
     setTeams(INITIAL_TEAMS);
     setMatches(INITIAL_MATCHES);
@@ -485,6 +485,7 @@ export default function App() {
         {activeTab === 'standings' ? (
           <StandingsTable
             teams={liveStandingsTeams}
+            matches={matches}
             brand={brand}
             t={t}
             lang={lang}

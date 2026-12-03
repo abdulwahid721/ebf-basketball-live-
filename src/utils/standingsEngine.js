@@ -1,41 +1,56 @@
 /**
- * Compute up-to-date FIBA standings from each team's historical baseline
- * plus all active LIVE and FINISHED matches (without double-counting).
+ * Compute up-to-date FIBA standings dynamically from matches.
  *
- * FIBA points: Win = 2 pts, Loss = 1 pt (tied live game = 1 provisional pt each).
+ * When full round-by-round matches (Rounds 1..5) exist:
+ *  - Global Season: all LIVE and FINISHED matches across all rounds.
+ *  - Specific Round (roundOnly = false): cumulative LIVE and FINISHED matches up to selectedRound.id.
+ *  - Specific Round (roundOnly = true): only LIVE and FINISHED matches in selectedRound.id.
+ *
+ * If legacy data only has Round 5 matches (no Round 1..3 records), falls back to team baseline + Round 5 matches.
  */
 export function computeStandings(teams, matches, { roundOnly = false, selectedRound = null } = {}) {
   const roundId = selectedRound?.id;
   const isSpecificRound = typeof roundId === 'number';
+  const hasFullRoundHistory = matches.some((m) => Number(m.round) === 1);
 
-  // Build mutable clones initialized either from baseline or from 0 (when roundOnly is on)
   const map = new Map();
   teams.forEach((team) => {
+    const startFromZero = hasFullRoundHistory || roundOnly;
     map.set(team.id, {
       ...team,
-      gp: roundOnly ? 0 : Number(team.gp) || 0,
-      w: roundOnly ? 0 : Number(team.w) || 0,
-      l: roundOnly ? 0 : Number(team.l) || 0,
-      pf: roundOnly ? 0 : Number(team.pf) || 0,
-      pa: roundOnly ? 0 : Number(team.pa) || 0,
-      pd: roundOnly ? 0 : Number(team.pd) || 0,
-      form: roundOnly ? [] : Array.isArray(team.form) ? [...team.form] : [],
-      pts: roundOnly ? 0 : Number(team.pts) || 0,
+      gp: startFromZero ? 0 : Number(team.gp) || 0,
+      w: startFromZero ? 0 : Number(team.w) || 0,
+      l: startFromZero ? 0 : Number(team.l) || 0,
+      pf: startFromZero ? 0 : Number(team.pf) || 0,
+      pa: startFromZero ? 0 : Number(team.pa) || 0,
+      pd: startFromZero ? 0 : Number(team.pd) || 0,
+      form: startFromZero ? [] : Array.isArray(team.form) ? [...team.form] : [],
+      pts: startFromZero ? 0 : Number(team.pts) || 0,
       isLivePlaying: false,
     });
   });
 
-  // Apply every LIVE and FINISHED match
-  matches.forEach((match) => {
+  // Sort matches chronologically by round ascending so Form badges read oldest -> newest cleanly
+  const orderedMatches = [...matches].sort((a, b) => (Number(a.round) || 5) - (Number(b.round) || 5));
+
+  orderedMatches.forEach((match) => {
     const isLive = match.status === 'LIVE';
     const isFinished = match.status === 'FINISHED';
     if (!isLive && !isFinished) return;
 
-    if (roundOnly) {
-      if (isSpecificRound && Number(match.round) !== Number(roundId)) return;
-    } else if (match.countedInBase) {
-      // Historical match already reflected in the team's baseline stats
-      return;
+    const matchRound = Number(match.round) || 5;
+
+    if (hasFullRoundHistory) {
+      if (isSpecificRound) {
+        if (roundOnly && matchRound !== Number(roundId)) return;
+        if (!roundOnly && matchRound > Number(roundId)) return;
+      }
+    } else {
+      if (roundOnly) {
+        if (isSpecificRound && matchRound !== Number(roundId)) return;
+      } else if (match.countedInBase) {
+        return;
+      }
     }
 
     const home = map.get(match.homeTeamId);
@@ -74,7 +89,6 @@ export function computeStandings(teams, matches, { roundOnly = false, selectedRo
       home.pts += 1;
       home.form = ['L', ...home.form].slice(0, 5);
     } else {
-      // Tied live game: award 1 provisional point each until a team leads
       home.pts += 1;
       away.pts += 1;
     }

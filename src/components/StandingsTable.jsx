@@ -6,6 +6,7 @@ import { getTeamDisplayName } from '../i18n/translations';
 
 export default function StandingsTable({
   teams,
+  matches = [],
   brand,
   t,
   lang,
@@ -373,6 +374,75 @@ export default function StandingsTable({
           <div className="text-slate-400 dark:text-slate-500">{t.officialFormat}</div>
         </div>
       </div>
+
+      {/* Selected Round Match Results */}
+      {(() => {
+        const isGlobal = selectedRound.type === 'global';
+        const roundMatches = isGlobal
+          ? matches
+          : matches.filter((m) => Number(m.round) === Number(selectedRound.id));
+        if (roundMatches.length === 0) return null;
+
+        return (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-3 transition-colors">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                {roundDisplayName} • {t.matches} ({roundMatches.length})
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {roundMatches.map((m) => {
+                const h = teams.find((tm) => tm.id === m.homeTeamId);
+                const a = teams.find((tm) => tm.id === m.awayTeamId);
+                const isLive = m.status === 'LIVE';
+                const isUpcoming = m.status === 'UPCOMING';
+
+                return (
+                  <div
+                    key={m.id}
+                    className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                      isLive
+                        ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/30'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                        <span className="truncate">{getTeamDisplayName(h, lang) || m.homeTeamId}</span>
+                        <span className="font-black tabular-nums">{isUpcoming ? '-' : m.homeScore}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                        <span className="truncate">{getTeamDisplayName(a, lang) || m.awayTeamId}</span>
+                        <span className="font-black tabular-nums">{isUpcoming ? '-' : m.awayScore}</span>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0 pl-2 border-l border-slate-200 dark:border-slate-700">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
+                          isLive
+                            ? 'bg-emerald-600 text-white'
+                            : isUpcoming
+                            ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                            : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        {isLive ? t.live : isUpcoming ? t.filterUpcoming : t.finalBadge}
+                      </span>
+                      {m.time && (
+                        <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-medium">
+                          {m.time}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );
