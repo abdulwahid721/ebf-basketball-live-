@@ -46,6 +46,8 @@ export default function StandingsTable({
         scale: 2,
         backgroundColor: isDark ? '#0f172a' : '#ffffff',
         useCORS: true,
+        width: tableRef.current.scrollWidth,
+        windowWidth: tableRef.current.scrollWidth + 40,
       });
       const dataUrl = canvas.toDataURL('image/png');
       const link = document.createElement('a');

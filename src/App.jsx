@@ -153,7 +153,16 @@ export default function App() {
       setIsAdminRoute(window.location.pathname.replace(/\/+$/, '') === '/official-admin');
     };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    const handleTabChange = (nextTab) => {
+    if (nextTab === activeTab) return;
+    setIsSplashVisible(true);
+    setActiveTab(nextTab);
+    setTimeout(() => {
+      setIsSplashVisible(false);
+    }, 450);
+  };
+
+  return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const exitAdminRouteToPublic = () => {
@@ -294,7 +303,16 @@ export default function App() {
     };
     window.addEventListener('storage', handleStorageSync);
 
-    return () => {
+    const handleTabChange = (nextTab) => {
+    if (nextTab === activeTab) return;
+    setIsSplashVisible(true);
+    setActiveTab(nextTab);
+    setTimeout(() => {
+      setIsSplashVisible(false);
+    }, 450);
+  };
+
+  return () => {
       isCancelled = true;
       channelRef.current = null;
       clearInterval(pollInterval);
@@ -414,7 +432,16 @@ export default function App() {
   // Hide initial EBF splash loader smoothly after mount
   useEffect(() => {
     const timer = setTimeout(() => setIsSplashVisible(false), 750);
-    return () => clearTimeout(timer);
+    const handleTabChange = (nextTab) => {
+    if (nextTab === activeTab) return;
+    setIsSplashVisible(true);
+    setActiveTab(nextTab);
+    setTimeout(() => {
+      setIsSplashVisible(false);
+    }, 450);
+  };
+
+  return () => clearTimeout(timer);
   }, []);
 
   const handleRefreshPage = async () => {
@@ -491,6 +518,15 @@ export default function App() {
     broadcastUpdate(INITIAL_MATCHES, resetTeams, brandRef.current);
   };
 
+  const handleTabChange = (nextTab) => {
+    if (nextTab === activeTab) return;
+    setIsSplashVisible(true);
+    setActiveTab(nextTab);
+    setTimeout(() => {
+      setIsSplashVisible(false);
+    }, 450);
+  };
+
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] transition-colors">
       
@@ -505,7 +541,7 @@ export default function App() {
       {/* App Header */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         brand={brand}
         t={t}
         lang={lang}
@@ -724,7 +760,7 @@ export default function App() {
       {/* Mobile Native-Style Bottom Tab Bar */}
       <MobileBottomNav
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         t={t}
         isLiveMatchActive={isLiveMatchActive}
         isAdmin={isAdmin}
