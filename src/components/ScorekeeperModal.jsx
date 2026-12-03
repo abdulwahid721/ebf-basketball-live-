@@ -675,7 +675,7 @@ export default function ScorekeeperModal({
                       />
                       {((home?.roster?.length || 0) > 0 || (away?.roster?.length || 0) > 0) && (
                         <div className="flex flex-wrap gap-1 pt-0.5">
-                          {[...(home?.roster || []).slice(0, 3), ...(away?.roster || []).slice(0, 3)].map((pl) => (
+                          {[...(home?.roster || []), ...(away?.roster || [])].map((pl) => (
                             <button
                               key={pl.id}
                               type="button"
@@ -707,7 +707,7 @@ export default function ScorekeeperModal({
                             onChange={(e) => {
                               const pid = e.target.value;
                               setStatPlayerId(pid);
-                              const all = [...(home?.roster || []), ...(away?.roster || [])];
+                              const all = teams.flatMap((tm) => tm.roster || []);
                               const found = all.find((p) => p.id === pid);
                               if (found) {
                                 setStatPts(String(found.ppg ?? 0));
@@ -725,6 +725,13 @@ export default function ScorekeeperModal({
                             {(away?.roster || []).map((p) => (
                               <option key={p.id} value={p.id}>{away.shortName}: #{p.num} {p.name}</option>
                             ))}
+                            {teams
+                              .filter((tm) => tm.id !== home?.id && tm.id !== away?.id && (tm.roster || []).length > 0)
+                              .map((tm) =>
+                                (tm.roster || []).map((p) => (
+                                  <option key={p.id} value={p.id}>{tm.shortName}: #{p.num} {p.name}</option>
+                                ))
+                              )}
                           </select>
                           <input type="number" step="0.1" placeholder="PPG" value={statPts} onChange={(e) => setStatPts(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-center" title="PPG" />
                           <input type="number" step="0.1" placeholder="RPG" value={statReb} onChange={(e) => setStatReb(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold text-center" title="RPG" />
