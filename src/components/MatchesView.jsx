@@ -5,6 +5,7 @@ import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
 export default function MatchesView({ matches, teams, t, lang, onQuickScore, onOpenScorekeeper, onSelectTeam, isAdmin = false }) {
   const [filter, setFilter] = useState('ALL');
+  const [roundFilter, setRoundFilter] = useState('ALL');
 
   const getTeam = (id) =>
     teams.find((tm) => tm.id === id) || {
@@ -15,11 +16,22 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
       logoColor: 'text-white',
     };
 
+  const availableRounds = Array.from(
+    new Set([1, 2, 3, 4, 5, ...matches.map((m) => Number(m.round) || 5)])
+  ).sort((a, b) => a - b);
+
   const filteredMatches = matches.filter((m) => {
-    if (filter === 'LIVE') return m.status === 'LIVE';
-    if (filter === 'FINISHED') return m.status === 'FINISHED';
-    if (filter === 'UPCOMING') return m.status === 'UPCOMING';
-    return true;
+    const statusMatch =
+      filter === 'LIVE'
+        ? m.status === 'LIVE'
+        : filter === 'FINISHED'
+        ? m.status === 'FINISHED'
+        : filter === 'UPCOMING'
+        ? m.status === 'UPCOMING'
+        : true;
+    const roundMatch =
+      roundFilter === 'ALL' ? true : Number(m.round || 5) === Number(roundFilter);
+    return statusMatch && roundMatch;
   });
 
   const filterLabels = {
@@ -54,6 +66,33 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
         <div className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
           {filteredMatches.length} {t.matchesCount}
         </div>
+      </div>
+
+      {/* Round-by-Round Schedule Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button
+          onClick={() => setRoundFilter('ALL')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap border ${
+            roundFilter === 'ALL'
+              ? 'bg-[#C8102E] text-white border-[#C8102E] shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300'
+          }`}
+        >
+          {t.filterAll} {t.round}s
+        </button>
+        {availableRounds.map((r) => (
+          <button
+            key={r}
+            onClick={() => setRoundFilter(r)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap border ${
+              Number(roundFilter) === r
+                ? 'bg-[#C8102E] text-white border-[#C8102E] shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300'
+            }`}
+          >
+            {t.round} {r}
+          </button>
+        ))}
       </div>
 
       {/* Matches List */}
