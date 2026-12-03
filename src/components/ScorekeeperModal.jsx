@@ -25,6 +25,7 @@ export default function ScorekeeperModal({
   setBrand,
   onFinishMatch,
   onResetData,
+  onPinChange,
 }) {
   if (!isOpen) return null;
 
@@ -130,7 +131,8 @@ export default function ScorekeeperModal({
       return;
     }
     localStorage.setItem('ebf_custom_pin', trimmed);
-    showFeedback('success', 'Official Admin PIN updated!');
+    onPinChange?.(trimmed);
+    showFeedback('success', 'Official Admin PIN updated & saved!');
   };
 
   return (

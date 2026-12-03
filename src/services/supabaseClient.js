@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Default Supabase config can come from Vite env variables or localStorage
 export const getSupabaseConfig = () => {
   const localUrl = localStorage.getItem('ebf_supabase_url');
   const localKey = localStorage.getItem('ebf_supabase_key');
@@ -8,8 +7,16 @@ export const getSupabaseConfig = () => {
   const supabaseUrl = localUrl || import.meta.env.VITE_SUPABASE_URL || '';
   const supabaseKey = localKey || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-  return { supabaseUrl, supabaseKey, isConfigured: Boolean(supabaseUrl && supabaseKey) };
+  return {
+    supabaseUrl,
+    supabaseKey,
+    isConfigured: Boolean(supabaseUrl && supabaseKey),
+    isEnvConfigured: Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY),
+  };
 };
+
+let supabaseInstance = null;
+let cachedConfigKey = '';
 
 export const saveSupabaseConfig = (url, key) => {
   if (url && key) {
@@ -19,15 +26,16 @@ export const saveSupabaseConfig = (url, key) => {
     localStorage.removeItem('ebf_supabase_url');
     localStorage.removeItem('ebf_supabase_key');
   }
+  supabaseInstance = null;
+  cachedConfigKey = '';
 };
-
-let supabaseInstance = null;
 
 export const getSupabase = () => {
   const { supabaseUrl, supabaseKey, isConfigured } = getSupabaseConfig();
   if (!isConfigured) return null;
 
-  if (!supabaseInstance) {
+  const configKey = `${supabaseUrl}::${supabaseKey}`;
+  if (!supabaseInstance || cachedConfigKey !== configKey) {
     try {
       supabaseInstance = createClient(supabaseUrl, supabaseKey, {
         realtime: {
@@ -36,6 +44,7 @@ export const getSupabase = () => {
           },
         },
       });
+      cachedConfigKey = configKey;
     } catch (e) {
       console.error('Error initializing Supabase client:', e);
       return null;
@@ -44,52 +53,220 @@ export const getSupabase = () => {
   return supabaseInstance;
 };
 
-// SQL setup script to copy-paste into Supabase SQL Editor
-export const SUPABASE_SQL_SETUP = `-- 1. Create Matches Table
-create table if not exists public.matches (
-  id text primary key,
-  round integer not null,
-  status text not null,
-  quarter text,
-  time_remaining text,
-  venue text,
-  home_team_id text not null,
-  away_team_id text not null,
-  home_score integer default 0,
-  away_score integer default 0,
-  quarters jsonb,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
+// Map React team object <-> Supabase teams row
+const teamToRow = (team) => ({
+  id: team.id,
+  name: team.name,
+  short_name: team.shortName,
+  logo_url: team.logoUrl || null,
+  logo_bg: team.logoBg || 'bg-slate-700',
+  logo_color: team.logoColor || 'text-white',
+  badge: team.badge || '🏀',
+  gp: team.gp ?? 0,
+  w: team.w ?? 0,
+  l: team.l ?? 0,
+  pf: team.pf ?? 0,
+  pa: team.pa ?? 0,
+  pd: team.pd ?? 0,
+  form: team.form || [],
+  pts: team.pts ?? 0,
+  coach: team.coach || null,
+  arena: team.arena || null,
+  roster: team.roster || [],
+  updated_at: new Date().toISOString(),
+});
 
--- 2. Create Teams Table
+const rowToTeam = (row) => ({
+  id: row.id,
+  name: row.name,
+  shortName: row.short_name,
+  logoUrl: row.logo_url || '',
+  logoBg: row.logo_bg || 'bg-slate-700',
+  logoColor: row.logo_color || 'text-white',
+  badge: row.badge || '🏀',
+  gp: row.gp ?? 0,
+  w: row.w ?? 0,
+  l: row.l ?? 0,
+  pf: row.pf ?? 0,
+  pa: row.pa ?? 0,
+  pd: row.pd ?? 0,
+  form: Array.isArray(row.form) ? row.form : [],
+  pts: row.pts ?? 0,
+  coach: row.coach || '',
+  arena: row.arena || '',
+  roster: Array.isArray(row.roster) ? row.roster : [],
+});
+
+// Map React match object <-> Supabase matches row
+const matchToRow = (match) => ({
+  id: match.id,
+  round: match.round ?? 5,
+  status: match.status || 'UPCOMING',
+  quarter: match.quarter || null,
+  time_remaining: match.timeRemaining || null,
+  time_label: match.time || null,
+  venue: match.venue || '',
+  home_team_id: match.homeTeamId,
+  away_team_id: match.awayTeamId,
+  home_score: match.homeScore ?? 0,
+  away_score: match.awayScore ?? 0,
+  quarters: match.quarters || null,
+  top_performers: match.topPerformers || null,
+  updated_at: new Date().toISOString(),
+});
+
+const rowToMatch = (row) => ({
+  id: row.id,
+  round: row.round ?? 5,
+  status: row.status || 'UPCOMING',
+  quarter: row.quarter || undefined,
+  timeRemaining: row.time_remaining || undefined,
+  time: row.time_label || undefined,
+  venue: row.venue || '',
+  homeTeamId: row.home_team_id,
+  awayTeamId: row.away_team_id,
+  homeScore: row.home_score ?? 0,
+  awayScore: row.away_score ?? 0,
+  quarters: row.quarters || undefined,
+  topPerformers: row.top_performers || undefined,
+});
+
+export async function fetchLeagueState(client) {
+  const [teamsRes, matchesRes, settingsRes] = await Promise.all([
+    client.from('teams').select('*'),
+    client.from('matches').select('*').order('id', { ascending: true }),
+    client.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
+  ]);
+
+  if (teamsRes.error) throw teamsRes.error;
+  if (matchesRes.error) throw matchesRes.error;
+  if (settingsRes.error) throw settingsRes.error;
+
+  return {
+    teams: teamsRes.data?.length ? teamsRes.data.map(rowToTeam) : null,
+    matches: matchesRes.data?.length ? matchesRes.data.map(rowToMatch) : null,
+    brand: settingsRes.data?.brand || null,
+    adminPin: settingsRes.data?.admin_pin || null,
+  };
+}
+
+export async function syncAllToSupabase(client, { teams, matches, brand, adminPin }) {
+  const ops = [];
+  if (teams?.length) {
+    ops.push(client.from('teams').upsert(teams.map(teamToRow), { onConflict: 'id' }));
+  }
+  if (matches?.length) {
+    ops.push(client.from('matches').upsert(matches.map(matchToRow), { onConflict: 'id' }));
+  }
+  if (brand || adminPin) {
+    ops.push(
+      client.from('app_settings').upsert(
+        {
+          id: 'default',
+          brand: brand || {},
+          admin_pin: adminPin || localStorage.getItem('ebf_custom_pin') || '1234',
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      )
+    );
+  }
+
+  const results = await Promise.all(ops);
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw failed.error;
+}
+
+// Idempotent SQL setup script to copy-paste into Supabase SQL Editor
+export const SUPABASE_SQL_SETUP = `-- 1. Teams & Standings Table (includes club logos & player rosters)
 create table if not exists public.teams (
   id text primary key,
   name text not null,
   short_name text not null,
+  logo_url text,
+  logo_bg text default 'bg-slate-700',
+  logo_color text default 'text-white',
+  badge text default '🏀',
   gp integer default 0,
   w integer default 0,
   l integer default 0,
   pf integer default 0,
   pa integer default 0,
   pd integer default 0,
-  form text[],
+  form text[] default '{}',
   pts integer default 0,
+  coach text,
+  arena text,
+  roster jsonb default '[]'::jsonb,
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 3. Enable Row Level Security (RLS) & Allow Public Read/Write for live scorekeeping
-alter table public.matches enable row level security;
+-- 2. Matches & Live Scoreboard Table
+create table if not exists public.matches (
+  id text primary key,
+  round integer not null default 5,
+  status text not null default 'UPCOMING',
+  quarter text,
+  time_remaining text,
+  time_label text,
+  venue text,
+  home_team_id text not null,
+  away_team_id text not null,
+  home_score integer default 0,
+  away_score integer default 0,
+  quarters jsonb,
+  top_performers jsonb,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- 3. League Branding & Admin PIN Table
+create table if not exists public.app_settings (
+  id text primary key default 'default',
+  brand jsonb not null default '{}'::jsonb,
+  admin_pin text not null default '1234',
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- 4. Enable Row Level Security (RLS) & Policies
 alter table public.teams enable row level security;
+alter table public.matches enable row level security;
+alter table public.app_settings enable row level security;
 
-create policy "Allow all read" on public.matches for select using (true);
-create policy "Allow all insert" on public.matches for insert with check (true);
-create policy "Allow all update" on public.matches for update using (true);
+drop policy if exists "Public read teams" on public.teams;
+drop policy if exists "Admin write teams" on public.teams;
+create policy "Public read teams" on public.teams for select using (true);
+create policy "Admin write teams" on public.teams for all using (true) with check (true);
 
-create policy "Allow all read" on public.teams for select using (true);
-create policy "Allow all insert" on public.teams for insert with check (true);
-create policy "Allow all update" on public.teams for update using (true);
+drop policy if exists "Public read matches" on public.matches;
+drop policy if exists "Admin write matches" on public.matches;
+create policy "Public read matches" on public.matches for select using (true);
+create policy "Admin write matches" on public.matches for all using (true) with check (true);
 
--- 4. Enable Realtime Publications
-alter publication supabase_realtime add table public.matches;
-alter publication supabase_realtime add table public.teams;
+drop policy if exists "Public read settings" on public.app_settings;
+drop policy if exists "Admin write settings" on public.app_settings;
+create policy "Public read settings" on public.app_settings for select using (true);
+create policy "Admin write settings" on public.app_settings for all using (true) with check (true);
+
+-- 5. Enable Realtime Publications safely
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'teams'
+  ) then
+    alter publication supabase_realtime add table public.teams;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'matches'
+  ) then
+    alter publication supabase_realtime add table public.matches;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'app_settings'
+  ) then
+    alter publication supabase_realtime add table public.app_settings;
+  end if;
+end $$;
 `;

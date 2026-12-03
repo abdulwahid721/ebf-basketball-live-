@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import StandingsTable from './components/StandingsTable';
 import MatchesView from './components/MatchesView';
@@ -15,7 +15,12 @@ import {
   INITIAL_TEAMS,
   INITIAL_MATCHES,
 } from './data/mockData';
-import { getSupabase, getSupabaseConfig } from './services/supabaseClient';
+import {
+  getSupabase,
+  getSupabaseConfig,
+  fetchLeagueState,
+  syncAllToSupabase,
+} from './services/supabaseClient';
 
 const DEFAULT_BRAND = {
   logoUrl: '/ebf-logo.jpg',
@@ -52,9 +57,12 @@ export default function App() {
   });
 
   const [isDatabaseConnected, setIsDatabaseConnected] = useState(false);
+  const [dbConfigVersion, setDbConfigVersion] = useState(0);
   const [isScorekeeperOpen, setIsScorekeeperOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDbSettingsOpen, setIsDbSettingsOpen] = useState(false);
+  const dbSaveTimerRef = useRef(null);
+  const channelRef = useRef(null);
   
   // Admin / Official Scorekeeper Access Gate
   const [isAdmin, setIsAdmin] = useState(() => {
@@ -93,56 +101,106 @@ export default function App() {
     localStorage.setItem('ebf_matches_v1', JSON.stringify(matches));
   }, [matches]);
 
-  // Real-time Supabase Subscription
+  // Real-time Supabase Load + Subscription
   useEffect(() => {
     const client = getSupabase();
     if (!client) {
       setIsDatabaseConnected(false);
+      channelRef.current = null;
       return;
     }
 
-    setIsDatabaseConnected(true);
+    let isCancelled = false;
 
-    // Channel for real-time live score & branding broadcast across all devices
-    const channel = client.channel('ebf_basketball_live', {
-      config: { broadcast: { self: false } },
-    });
+    const loadInitialFromCloud = async () => {
+      try {
+        const cloudData = await fetchLeagueState(client);
+        if (isCancelled) return;
+        if (cloudData.teams) setTeams(cloudData.teams);
+        if (cloudData.matches) setMatches(cloudData.matches);
+        if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
+          setBrand((prev) => ({ ...prev, ...cloudData.brand }));
+        }
+        if (cloudData.adminPin) {
+          localStorage.setItem('ebf_custom_pin', cloudData.adminPin);
+        }
+        setIsDatabaseConnected(true);
+      } catch (err) {
+        console.warn('Supabase initial fetch skipped:', err?.message);
+      }
+    };
 
-    channel
+    loadInitialFromCloud();
+
+    // Channel for real-time live score, branding & Postgres DB changes
+    const channel = client
+      .channel('ebf_basketball_live', {
+        config: { broadcast: { self: false } },
+      })
       .on('broadcast', { event: 'score_update' }, (msg) => {
         const data = msg?.payload || msg;
-        if (data?.matches) {
-          setMatches(data.matches);
-        }
-        if (data?.teams) {
-          setTeams(data.teams);
-        }
-        if (data?.brand) {
-          setBrand(data.brand);
-        }
+        if (data?.matches) setMatches(data.matches);
+        if (data?.teams) setTeams(data.teams);
+        if (data?.brand) setBrand(data.brand);
+        if (data?.adminPin) localStorage.setItem('ebf_custom_pin', data.adminPin);
       })
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'matches' },
+        () => loadInitialFromCloud()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'teams' },
+        () => loadInitialFromCloud()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'app_settings' },
+        () => loadInitialFromCloud()
+      )
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           setIsDatabaseConnected(true);
         }
       });
 
+    channelRef.current = channel;
+
     return () => {
+      isCancelled = true;
+      channelRef.current = null;
       client.removeChannel(channel);
     };
-  }, []);
+  }, [dbConfigVersion]);
 
-  // Broadcast state change to Supabase if connected
-  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brand) => {
+  // Broadcast live & persist to Supabase Postgres (debounced)
+  const broadcastUpdate = (updatedMatches, updatedTeams, updatedBrand = brand, updatedPin) => {
     const client = getSupabase();
-    if (client) {
-      const channel = client.channel('ebf_basketball_live');
-      channel.send({
+    if (!client) return;
+
+    if (channelRef.current) {
+      channelRef.current.send({
         type: 'broadcast',
         event: 'score_update',
-        payload: { matches: updatedMatches, teams: updatedTeams, brand: updatedBrand },
+        payload: {
+          matches: updatedMatches,
+          teams: updatedTeams,
+          brand: updatedBrand,
+          adminPin: updatedPin,
+        },
       });
     }
+
+    if (dbSaveTimerRef.current) clearTimeout(dbSaveTimerRef.current);
+    dbSaveTimerRef.current = setTimeout(() => {
+      syncAllToSupabase(client, {
+        teams: updatedTeams,
+        matches: updatedMatches,
+        brand: updatedBrand,
+        adminPin: updatedPin,
+      }).catch((err) => console.warn('Supabase sync failed:', err?.message));
+    }, 400);
   };
 
   const isLiveMatchActive = matches.some((m) => m.status === 'LIVE');
@@ -323,6 +381,7 @@ export default function App() {
         }}
         onFinishMatch={handleFinishMatch}
         onResetData={handleResetData}
+        onPinChange={(newPin) => broadcastUpdate(matches, teams, brand, newPin)}
       />
 
       <ShareModal
@@ -335,9 +394,23 @@ export default function App() {
         isOpen={isDbSettingsOpen}
         onClose={() => setIsDbSettingsOpen(false)}
         isConnected={isDatabaseConnected}
+        teams={teams}
+        matches={matches}
+        brand={brand}
+        onSyncedFromCloud={(cloudData) => {
+          if (cloudData.teams) setTeams(cloudData.teams);
+          if (cloudData.matches) setMatches(cloudData.matches);
+          if (cloudData.brand && Object.keys(cloudData.brand).length > 0) {
+            setBrand((prev) => ({ ...prev, ...cloudData.brand }));
+          }
+          if (cloudData.adminPin) {
+            localStorage.setItem('ebf_custom_pin', cloudData.adminPin);
+          }
+        }}
         onConfigUpdated={() => {
           const config = getSupabaseConfig();
           setIsDatabaseConnected(config.isConfigured);
+          setDbConfigVersion((v) => v + 1);
         }}
       />
 
