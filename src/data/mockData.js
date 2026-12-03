@@ -4,7 +4,7 @@ export const INITIAL_LEAGUES = [
   { id: 'u20', name: "U-20 Youth League", code: 'YOUTH' },
 ];
 
-export const SEASONS = ['2018', '2017', '2016'];
+export const SEASONS = ['2018'];
 
 export const ROUNDS = [
   { id: 1, name: 'Round 1', season: '2018', type: 'history', label: '2018 Round 1 HISTORY' },
