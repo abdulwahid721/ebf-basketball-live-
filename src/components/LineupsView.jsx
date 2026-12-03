@@ -14,6 +14,7 @@ export default function LineupsView({
   onUpdateMatchLineup,
 }) {
   const [internalMatchId, setInternalMatchId] = useState(matches[0]?.id || '');
+  const [matchSubTab, setMatchSubTab] = useState('lineups'); // 'lineups' | 'standings' | 'analysis'
   const selectedMatchId = controlledMatchId || internalMatchId;
   const setSelectedMatchId = (id) => {
     setInternalMatchId(id);
@@ -230,6 +231,94 @@ export default function LineupsView({
         </select>
       </div>
 
+      {/* Match Detail Sub-Tabs: LINEUPS | STANDINGS | ANALYSIS */}
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+        {[
+          { id: 'lineups', label: 'LINEUPS & SUBS' },
+          { id: 'standings', label: 'STANDINGS (BOTH TEAMS)' },
+          { id: 'analysis', label: 'ANALYSIS' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setMatchSubTab(tab.id)}
+            className={`font-nba px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold tracking-wider uppercase transition-all ${
+              matchSubTab === tab.id
+                ? 'bg-[#1D428A] text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {matchSubTab === 'standings' ? (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-nba text-base font-extrabold uppercase tracking-wider text-slate-800 dark:text-white">
+            Head-to-Head League Standings ({home.shortName} vs {away.shortName})
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-400 bg-slate-50/50 dark:bg-slate-800/40">
+                  <th className="py-3 px-4">Team</th>
+                  <th className="py-3 px-3 text-center">GP</th>
+                  <th className="py-3 px-3 text-center">W</th>
+                  <th className="py-3 px-3 text-center">L</th>
+                  <th className="py-3 px-3 text-center">PF</th>
+                  <th className="py-3 px-3 text-center">PA</th>
+                  <th className="py-3 px-3 text-center">PD</th>
+                  <th className="py-3 px-4 text-center">PTS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {[home, away].map((tm) => (
+                  <tr key={tm.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td className="py-3 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                      <ClubLogo teamId={tm.id} logoUrl={tm.logoUrl} size="sm" />
+                      <span>{getTeamDisplayName(tm, lang)}</span>
+                    </td>
+                    <td className="py-3 px-3 text-center tabular-nums">{tm.gp ?? 0}</td>
+                    <td className="py-3 px-3 text-center tabular-nums">{tm.w ?? 0}</td>
+                    <td className="py-3 px-3 text-center tabular-nums">{tm.l ?? 0}</td>
+                    <td className="py-3 px-3 text-center tabular-nums">{tm.pf ?? 0}</td>
+                    <td className="py-3 px-3 text-center tabular-nums">{tm.pa ?? 0}</td>
+                    <td className="py-3 px-3 text-center tabular-nums">{tm.pd > 0 ? `+${tm.pd}` : tm.pd ?? 0}</td>
+                    <td className="py-3 px-4 text-center font-black text-[#1D428A] dark:text-blue-400 tabular-nums">{tm.pts ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : matchSubTab === 'analysis' ? (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div className="font-nba text-base font-extrabold uppercase tracking-wider text-slate-800 dark:text-white">
+            Match Analysis ({home.shortName} vs {away.shortName})
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <div className="text-lg font-black text-[#1D428A] dark:text-blue-400 tabular-nums">{selectedMatch.homeScore ?? 0}</div>
+              <div className="text-[11px] font-bold text-slate-500">{home.shortName} Score</div>
+            </div>
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-center">
+              <div className="text-xs font-black uppercase text-[#C8102E]">{selectedMatch.status}</div>
+              <div className="text-[11px] text-slate-400">R{selectedMatch.round || 5} • {selectedMatch.quarter || 'Q1'}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <div className="text-lg font-black text-[#C8102E] tabular-nums">{selectedMatch.awayScore ?? 0}</div>
+              <div className="text-[11px] font-bold text-slate-500">{away.shortName} Score</div>
+            </div>
+          </div>
+          {selectedMatch.topScorer && (
+            <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+              Top Scorer: <span className="text-amber-600 dark:text-amber-400">{selectedMatch.topScorer}</span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
       {/* Admin Substitution Form (Only visible when logged in as Admin) */}
       {isAdmin && (
         <form
@@ -427,6 +516,8 @@ export default function LineupsView({
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }
