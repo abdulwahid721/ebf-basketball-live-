@@ -545,7 +545,7 @@ export default function App() {
             isAdmin={isAdmin}
           />
         ) : activeTab === 'news' ? (
-          <NewsView news={news} t={t} />
+          <NewsView news={news} t={t} lang={lang} />
         ) : (
           <RostersView
             teams={fullStandingsTeams}

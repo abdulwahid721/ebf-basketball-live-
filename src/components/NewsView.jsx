@@ -10,7 +10,7 @@ const CATEGORY_COLORS = {
   Announcement: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
 };
 
-export function NewsView({ news = [], t }) {
+export function NewsView({ news = [], t, lang = 'en' }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [expandedId, setExpandedId] = useState(null);
 
@@ -59,6 +59,9 @@ export function NewsView({ news = [], t }) {
         <div className="grid grid-cols-1 gap-5">
           {filteredNews.map((item) => {
             const isExpanded = expandedId === item.id;
+            const displayTitle = lang === 'am' ? (item.titleAm || item.title) : (item.title || item.titleAm);
+            const displaySummary = lang === 'am' ? (item.summaryAm || item.summary) : (item.summary || item.summaryAm);
+            const displayContent = lang === 'am' ? (item.contentAm || item.content) : (item.content || item.contentAm);
             const badgeClass =
               CATEGORY_COLORS[item.category] ||
               'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
@@ -99,23 +102,23 @@ export function NewsView({ news = [], t }) {
                       </div>
 
                       <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug mb-2">
-                        {item.title}
+                        {displayTitle}
                       </h3>
 
-                      {item.summary && (
+                      {displaySummary && (
                         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {item.summary}
+                          {displaySummary}
                         </p>
                       )}
 
-                      {isExpanded && item.content && (
+                      {isExpanded && displayContent && (
                         <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
-                          {item.content}
+                          {displayContent}
                         </div>
                       )}
                     </div>
 
-                    {item.content && (
+                    {displayContent && (
                       <div className="mt-4">
                         <button
                           onClick={() => setExpandedId(isExpanded ? null : item.id)}

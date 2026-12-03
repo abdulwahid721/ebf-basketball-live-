@@ -6,11 +6,14 @@ const NEWS_CATEGORIES = ['League', 'Match Report', 'Transfers', 'Announcement'];
 
 export function NewsAdminTab({ news = [], setNews, showFeedback }) {
   const [title, setTitle] = useState('');
+  const [titleAm, setTitleAm] = useState('');
   const [category, setCategory] = useState('League');
   const [author, setAuthor] = useState('EBF Media Desk');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [summary, setSummary] = useState('');
+  const [summaryAm, setSummaryAm] = useState('');
   const [content, setContent] = useState('');
+  const [contentAm, setContentAm] = useState('');
   const [image, setImage] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -39,17 +42,23 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
     const newArticle = {
       id: `news_${Date.now()}`,
       title: title.trim(),
+      titleAm: titleAm.trim(),
       category,
       author: author.trim() || 'EBF Media Desk',
       date: date || new Date().toISOString().slice(0, 10),
       summary: summary.trim(),
+      summaryAm: summaryAm.trim(),
       content: content.trim(),
+      contentAm: contentAm.trim(),
       image,
     };
     setNews([newArticle, ...(news || [])]);
     setTitle('');
+    setTitleAm('');
     setSummary('');
+    setSummaryAm('');
     setContent('');
+    setContentAm('');
     setImage('');
     if (showFeedback) showFeedback('News article published!');
   };
@@ -71,17 +80,30 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Headline *
+              Headline (English) *
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Addis Ababa Lions Clinch Thrilling Overtime Victory"
+              placeholder="e.g. Addis Ababa Lions Clinch Overtime Victory"
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
               required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              ርዕስ (Amharic)
+            </label>
+            <input
+              type="text"
+              value={titleAm}
+              onChange={(e) => setTitleAm(e.target.value)}
+              placeholder="ለምሳሌ፦ አዲስ አበባ አንበሶች አስደናቂ ድል አስመዘገቡ"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
             />
           </div>
 
@@ -127,29 +149,55 @@ export function NewsAdminTab({ news = [], setNews, showFeedback }) {
             </div>
           </div>
 
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Short Summary *
+              Short Summary (English) *
             </label>
             <textarea
               rows={2}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Brief 1-2 sentence summary shown on the news card..."
+              placeholder="Brief 1-2 sentence summary in English..."
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
               required
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Full Article Body (Optional)
+              አጭር ማጠቃለያ (Amharic)
+            </label>
+            <textarea
+              rows={2}
+              value={summaryAm}
+              onChange={(e) => setSummaryAm(e.target.value)}
+              placeholder="አጭር ማጠቃለያ በአማርኛ..."
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              Full Article Body (English, Optional)
             </label>
             <textarea
               rows={4}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Full story details..."
+              placeholder="Full story details in English..."
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              ሙሉ ዘገባ (Amharic, Optional)
+            </label>
+            <textarea
+              rows={4}
+              value={contentAm}
+              onChange={(e) => setContentAm(e.target.value)}
+              placeholder="ሙሉ ዘገባ በአማርኛ..."
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
             />
           </div>
