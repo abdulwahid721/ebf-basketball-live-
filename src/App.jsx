@@ -4,6 +4,7 @@ import StandingsTable from './components/StandingsTable';
 import MatchesView from './components/MatchesView';
 import RostersView from './components/RostersView';
 import { NewsView } from './components/NewsView';
+import DeveloperView from './components/DeveloperView';
 import ScorekeeperModal from './components/ScorekeeperModal';
 import ShareModal from './components/ShareModal';
 import DatabaseSettingsModal from './components/DatabaseSettingsModal';
@@ -555,6 +556,8 @@ export default function App() {
           />
         ) : activeTab === 'news' ? (
           <NewsView news={news} t={t} lang={lang} />
+        ) : activeTab === 'developer' ? (
+          <DeveloperView t={t} lang={lang} />
         ) : (
           <RostersView
             teams={fullStandingsTeams}

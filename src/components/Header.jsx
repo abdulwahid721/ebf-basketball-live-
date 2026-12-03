@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw, Newspaper } from 'lucide-react';
+import { Activity, Database, Users, LogOut, Sun, Moon, Languages, RefreshCw, Newspaper, Code2 } from 'lucide-react';
 
 export default function Header({
   activeTab,
@@ -70,6 +70,7 @@ export default function Header({
               { id: 'matches', label: t.matches, liveDot: isLiveMatchActive },
               { id: 'rosters', label: t.rostersStats, icon: Users },
               { id: 'news', label: t.news || 'News', icon: Newspaper },
+              { id: 'developer', label: t.developer || 'Developer', icon: Code2 },
             ].map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
