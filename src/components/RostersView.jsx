@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Users, Award, Shield, Trophy, Flame, Search, ChevronRight } from 'lucide-react';
+import { Users, Trophy, Search } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 
-export default function RostersView({ teams, onSelectTeam }) {
+export default function RostersView({ teams, t }) {
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0]?.id || 'gambella');
   const [searchQuery, setSearchQuery] = useState('');
   const [statCategory, setStatCategory] = useState('PTS'); // PTS, REB, AST
 
-  // Gather all players across all teams for the League Leaders
   const allPlayers = teams.flatMap((team) =>
     (team.roster || []).map((player) => ({
       ...player,
@@ -18,18 +17,15 @@ export default function RostersView({ teams, onSelectTeam }) {
     }))
   );
 
-  // Top Scorers
   const topScorers = [...allPlayers].sort((a, b) => b.ppg - a.ppg).slice(0, 5);
-  // Top Rebounders
   const topRebounders = [...allPlayers].sort((a, b) => b.rpg - a.rpg).slice(0, 5);
-  // Top Playmakers (Assists)
   const topAssists = [...allPlayers].sort((a, b) => b.apg - a.apg).slice(0, 5);
 
   const activeLeaders = statCategory === 'PTS' ? topScorers : statCategory === 'REB' ? topRebounders : topAssists;
   const statLabel = statCategory === 'PTS' ? 'PPG' : statCategory === 'REB' ? 'RPG' : 'APG';
   const statKey = statCategory === 'PTS' ? 'ppg' : statCategory === 'REB' ? 'rpg' : 'apg';
 
-  const selectedTeam = teams.find((t) => t.id === selectedTeamId) || teams[0];
+  const selectedTeam = teams.find((tm) => tm.id === selectedTeamId) || teams[0];
   const filteredRoster = (selectedTeam?.roster || []).filter(
     (p) =>
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -48,22 +44,21 @@ export default function RostersView({ teams, onSelectTeam }) {
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2">
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>EBF Season 2018 Statistical Leaders</span>
+              <span>{t.leadersBadge}</span>
             </div>
             <h2 className="text-xl sm:text-3xl font-black tracking-tight">
-              Ethiopian Basketball Premier League Leaders
+              {t.leadersHeading}
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Official player efficiency, scoring, rebounds, and assist averages
+              {t.leadersSubheading}
             </p>
           </div>
 
-          {/* Stat Category Selector */}
           <div className="flex bg-slate-800/90 p-1 rounded-2xl border border-slate-700/80 overflow-x-auto no-scrollbar">
             {[
-              { id: 'PTS', label: 'Points (PPG)' },
-              { id: 'REB', label: 'Rebounds (RPG)' },
-              { id: 'AST', label: 'Assists (APG)' },
+              { id: 'PTS', label: t.pointsPpg },
+              { id: 'REB', label: t.reboundsRpg },
+              { id: 'AST', label: t.assistsApg },
             ].map((cat) => (
               <button
                 key={cat.id}
@@ -80,7 +75,7 @@ export default function RostersView({ teams, onSelectTeam }) {
           </div>
         </div>
 
-        {/* Top 5 Leaders Cards (Horizontal swipeable on mobile) */}
+        {/* Top 5 Leaders Cards */}
         <div className="flex overflow-x-auto no-scrollbar snap-x gap-3 mt-5 pb-1 lg:grid lg:grid-cols-5 lg:gap-3.5">
           {activeLeaders.map((player, idx) => {
             const rank = idx + 1;
@@ -142,35 +137,33 @@ export default function RostersView({ teams, onSelectTeam }) {
       </div>
 
       {/* Team Rosters Explorer */}
-      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200/90 shadow-sm space-y-5 sm:space-y-6">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-5 sm:space-y-6 transition-colors">
         
-        {/* Header & Team Selection Pills */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <Users className="w-5 h-5 text-blue-600" />
-              <span>Official Team Rosters & Player Stats</span>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+              <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <span>{t.rostersTitle}</span>
             </h3>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Select any club to view their active lineup, coach, and home arena
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+              {t.rostersSubtitle}
             </p>
           </div>
 
-          {/* Search box */}
           <div className="relative max-w-xs w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search player, position (#)..."
+              placeholder={t.searchPlayerPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3.5 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
 
         {/* Team Tabs Horizontal Scroll */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {teams.map((team) => {
             const isSelected = team.id === selectedTeamId;
             return (
@@ -180,7 +173,7 @@ export default function RostersView({ teams, onSelectTeam }) {
                 className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 border ${
                   isSelected
                     ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                    : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                 }`}
               >
                 <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="xs" />
@@ -192,20 +185,20 @@ export default function RostersView({ teams, onSelectTeam }) {
 
         {/* Selected Team Info Card */}
         {selectedTeam && (
-          <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-4">
               <ClubLogo teamId={selectedTeam.id} logoUrl={selectedTeam.logoUrl} size="lg" />
               <div>
-                <h4 className="text-lg font-black text-slate-900 leading-tight">
+                <h4 className="text-lg font-black text-slate-900 dark:text-slate-100 leading-tight">
                   {selectedTeam.name}
                 </h4>
-                <div className="text-xs text-slate-500 font-medium mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 flex flex-wrap gap-x-3 gap-y-1">
                   <span>
-                    Head Coach: <strong className="text-slate-800">{selectedTeam.coach || 'N/A'}</strong>
+                    {t.headCoach}: <strong className="text-slate-800 dark:text-slate-200">{selectedTeam.coach || 'N/A'}</strong>
                   </span>
                   <span>•</span>
                   <span>
-                    Home Arena: <strong className="text-slate-800">{selectedTeam.arena || 'Regional Stadium'}</strong>
+                    {t.homeArena}: <strong className="text-slate-800 dark:text-slate-200">{selectedTeam.arena || 'Regional Stadium'}</strong>
                   </span>
                 </div>
               </div>
@@ -213,9 +206,9 @@ export default function RostersView({ teams, onSelectTeam }) {
 
             <div className="flex items-center space-x-4 text-right">
               <div>
-                <div className="text-xs text-slate-400 font-bold uppercase">Record</div>
-                <div className="text-base font-extrabold text-slate-800">
-                  {selectedTeam.w}W - {selectedTeam.l}L ({selectedTeam.pts} PTS)
+                <div className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase">{t.record}</div>
+                <div className="text-base font-extrabold text-slate-800 dark:text-slate-100">
+                  {selectedTeam.w}{t.w} - {selectedTeam.l}{t.l} ({selectedTeam.pts} {t.pts})
                 </div>
               </div>
             </div>
@@ -223,52 +216,42 @@ export default function RostersView({ teams, onSelectTeam }) {
         )}
 
         {/* Roster Table */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-200">
+        <div className="overflow-x-auto no-scrollbar rounded-2xl border border-slate-200 dark:border-slate-800">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <tr className="bg-slate-50/70 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 <th className="py-3 px-4 w-14 text-center">#</th>
-                <th className="py-3 px-4 min-w-[180px]">Player</th>
-                <th className="py-3 px-3 text-center">POS</th>
-                <th className="py-3 px-3 text-center">Height</th>
-                <th className="py-3 px-3 text-center font-bold text-slate-700">PPG</th>
+                <th className="py-3 px-4 min-w-[160px]">{t.player}</th>
+                <th className="py-3 px-3 text-center">{t.pos}</th>
+                <th className="py-3 px-3 text-center">{t.height}</th>
+                <th className="py-3 px-3 text-center font-bold text-slate-700 dark:text-slate-300">PPG</th>
                 <th className="py-3 px-3 text-center">RPG</th>
                 <th className="py-3 px-3 text-center">APG</th>
                 <th className="py-3 px-3 text-center">SPG</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
               {filteredRoster.map((player) => (
-                <tr key={player.id} className="hover:bg-blue-50/40 transition-colors">
-                  <td className="py-3.5 px-4 text-center font-black text-blue-600">
-                    <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center justify-center font-bold text-xs">
+                <tr key={player.id} className="hover:bg-blue-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                  <td className="py-3.5 px-4 text-center font-black text-blue-600 dark:text-blue-400">
+                    <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 inline-flex items-center justify-center font-bold text-xs">
                       {player.num}
                     </span>
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-slate-900">{player.name}</div>
-                    <div className="text-[11px] text-slate-400">{selectedTeam.name}</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100">{player.name}</div>
+                    <div className="text-[11px] text-slate-400 dark:text-slate-500">{selectedTeam.name}</div>
                   </td>
                   <td className="py-3.5 px-3 text-center">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
                       {player.pos}
                     </span>
                   </td>
-                  <td className="py-3.5 px-3 text-center text-slate-500 font-semibold">
-                    {player.height}
-                  </td>
-                  <td className="py-3.5 px-3 text-center font-extrabold text-slate-900 text-sm">
-                    {player.ppg}
-                  </td>
-                  <td className="py-3.5 px-3 text-center text-slate-600 font-semibold">
-                    {player.rpg}
-                  </td>
-                  <td className="py-3.5 px-3 text-center text-slate-600 font-semibold">
-                    {player.apg}
-                  </td>
-                  <td className="py-3.5 px-3 text-center text-slate-500">
-                    {player.spg}
-                  </td>
+                  <td className="py-3.5 px-3 text-center text-slate-500 dark:text-slate-400 font-semibold">{player.height}</td>
+                  <td className="py-3.5 px-3 text-center font-extrabold text-slate-900 dark:text-white text-sm">{player.ppg}</td>
+                  <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 font-semibold">{player.rpg}</td>
+                  <td className="py-3.5 px-3 text-center text-slate-600 dark:text-slate-300 font-semibold">{player.apg}</td>
+                  <td className="py-3.5 px-3 text-center text-slate-500 dark:text-slate-400">{player.spg}</td>
                 </tr>
               ))}
             </tbody>

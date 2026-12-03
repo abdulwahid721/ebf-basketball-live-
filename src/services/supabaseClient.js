@@ -180,6 +180,12 @@ export async function syncAllToSupabase(client, { teams, matches, brand }) {
   if (failed?.error) throw failed.error;
 }
 
+export async function deleteMatchFromSupabase(client, matchId) {
+  if (!client || !matchId) return;
+  const { error } = await client.from('matches').delete().eq('id', matchId);
+  if (error) throw error;
+}
+
 // Idempotent SQL setup script (Public Read, Authenticated Admin Write Only)
 export const SUPABASE_SQL_SETUP = `-- 1. Teams & Standings Table (includes club logos & player rosters)
 create table if not exists public.teams (

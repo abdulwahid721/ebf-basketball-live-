@@ -20,7 +20,9 @@ import {
   getSupabaseConfig,
   fetchLeagueState,
   syncAllToSupabase,
+  deleteMatchFromSupabase,
 } from './services/supabaseClient';
+import { TRANSLATIONS } from './i18n/translations';
 
 const DEFAULT_BRAND = {
   logoUrl: '/ebf-logo.jpg',
@@ -35,6 +37,24 @@ export default function App() {
   const [selectedSeason, setSelectedSeason] = useState(SEASONS[0]);
   const [selectedRound, setSelectedRound] = useState(ROUNDS[4]); // Round 5 ACTIVE
   const [roundOnly, setRoundOnly] = useState(false);
+
+  // Language (EN / Amharic) & Theme (Bright / Dark) preferences
+  const [lang, setLang] = useState(() => localStorage.getItem('ebf_lang_v1') || 'en');
+  const [isDark, setIsDark] = useState(() => localStorage.getItem('ebf_theme_v1') === 'dark');
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+
+  useEffect(() => {
+    localStorage.setItem('ebf_lang_v1', lang);
+  }, [lang]);
+
+  useEffect(() => {
+    localStorage.setItem('ebf_theme_v1', isDark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', isDark);
+    const themeMeta = document.querySelector("meta[name='theme-color']");
+    if (themeMeta) {
+      themeMeta.content = isDark ? '#0f172a' : '#ffffff';
+    }
+  }, [isDark]);
 
   // Persistent state with localStorage fallback
   const [brand, setBrand] = useState(() => {
@@ -316,6 +336,24 @@ export default function App() {
     broadcastUpdate(updatedMatches, updatedTeams);
   };
 
+  const handleDeleteMatch = (matchId) => {
+    const updated = matches.filter((m) => m.id !== matchId);
+    setMatches(updated);
+    const client = getSupabase();
+    if (client) {
+      deleteMatchFromSupabase(client, matchId).catch((err) =>
+        console.warn('Supabase delete match failed:', err?.message)
+      );
+      if (channelRef.current) {
+        channelRef.current.send({
+          type: 'broadcast',
+          event: 'score_update',
+          payload: { matches: updated, teams, brand },
+        });
+      }
+    }
+  };
+
   const handleResetData = () => {
     localStorage.removeItem('ebf_teams_v1');
     localStorage.removeItem('ebf_matches_v1');
@@ -327,13 +365,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] transition-colors">
       
       {/* App Header */}
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         brand={brand}
+        t={t}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'am' : 'en'))}
+        isDark={isDark}
+        onToggleDark={() => setIsDark((prev) => !prev)}
         isAdmin={isAdmin}
         onLogoutAdmin={handleLogoutAdmin}
         onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
@@ -348,6 +391,9 @@ export default function App() {
           <StandingsTable
             teams={teams}
             brand={brand}
+            t={t}
+            lang={lang}
+            isDark={isDark}
             selectedLeague={selectedLeague}
             setSelectedLeague={setSelectedLeague}
             leagues={INITIAL_LEAGUES}
@@ -365,12 +411,13 @@ export default function App() {
           <MatchesView
             matches={matches}
             teams={teams}
+            t={t}
             onQuickScore={handleQuickScore}
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
             isAdmin={isAdmin}
           />
         ) : (
-          <RostersView teams={teams} />
+          <RostersView teams={teams} t={t} />
         )}
       </main>
 
@@ -427,6 +474,7 @@ export default function App() {
           broadcastUpdate(matches, teams, resolved);
         }}
         onFinishMatch={handleFinishMatch}
+        onDeleteMatch={handleDeleteMatch}
         onResetData={handleResetData}
         adminEmail={adminUser?.email}
         onLogoutAdmin={handleLogoutAdmin}
@@ -435,7 +483,7 @@ export default function App() {
       <ShareModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
-        selectedRound={selectedRound}
+        t={t}
       />
 
       <DatabaseSettingsModal
@@ -461,12 +509,12 @@ export default function App() {
       />
 
       {/* Footer (extra bottom padding on mobile so MobileBottomNav never covers it; zero admin links for fans) */}
-      <footer className="border-t border-slate-200 bg-white py-6 pb-24 sm:pb-6 mt-8 sm:mt-12 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 pb-24 sm:pb-6 mt-8 sm:mt-12 text-center text-xs text-slate-400 dark:text-slate-500 transition-colors">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
-            © {new Date().getFullYear()} Ethiopian Basketball Federation (EBF) • Live Portal
+            © {new Date().getFullYear()} {t.leagueSubtitleDefault}
             {isAdmin && (
-              <span className="text-emerald-600 font-bold ml-2.5">
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold ml-2.5">
                 Admin Authenticated (
                 <button
                   onClick={handleLogoutAdmin}
@@ -478,8 +526,8 @@ export default function App() {
               </span>
             )}
           </div>
-          <div className="font-semibold text-slate-500">
-            Official Portal • <span className="text-blue-600 font-bold">ethiofightnight.pro.et</span>
+          <div className="font-semibold text-slate-500 dark:text-slate-400">
+            Official Portal • <span className="text-blue-600 dark:text-blue-400 font-bold">ethiofightnight.pro.et</span>
           </div>
         </div>
       </footer>
@@ -488,6 +536,7 @@ export default function App() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        t={t}
         isLiveMatchActive={isLiveMatchActive}
         isAdmin={isAdmin}
         onOpenScorekeeper={() => setIsScorekeeperOpen(true)}

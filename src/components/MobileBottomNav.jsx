@@ -4,20 +4,21 @@ import { Trophy, Activity, Users, SlidersHorizontal } from 'lucide-react';
 export default function MobileBottomNav({
   activeTab,
   setActiveTab,
+  t,
   isLiveMatchActive,
   isAdmin,
   onOpenScorekeeper,
 }) {
   const navItems = [
-    { id: 'standings', label: 'Standings', icon: Trophy },
-    { id: 'matches', label: 'Matches', icon: Activity, hasLiveDot: isLiveMatchActive },
-    { id: 'rosters', label: 'Rosters', icon: Users },
+    { id: 'standings', label: t.standings, icon: Trophy },
+    { id: 'matches', label: t.matches, icon: Activity, hasLiveDot: isLiveMatchActive },
+    { id: 'rosters', label: t.rostersShort, icon: Users },
   ];
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]"
+      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)] transition-colors"
     >
       <div className="flex items-center justify-around h-16 px-2">
         {navItems.map((item) => {
@@ -29,7 +30,7 @@ export default function MobileBottomNav({
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors relative active:scale-95 ${
-                isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-700'
+                isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
               }`}
             >
               <div className="relative">
@@ -45,7 +46,7 @@ export default function MobileBottomNav({
                 {item.label}
               </span>
               {isActive && (
-                <span className="absolute top-0 w-8 h-0.5 rounded-full bg-blue-600"></span>
+                <span className="absolute top-0 w-8 h-0.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
               )}
             </button>
           );
@@ -54,10 +55,10 @@ export default function MobileBottomNav({
         {isAdmin && (
           <button
             onClick={onOpenScorekeeper}
-            className="flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 active:scale-95"
+            className="flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 dark:text-blue-400 active:scale-95"
           >
             <SlidersHorizontal className="w-5 h-5 stroke-[2.2]" />
-            <span className="text-[11px] mt-1 font-extrabold tracking-tight">Admin</span>
+            <span className="text-[11px] mt-1 font-extrabold tracking-tight">{t.admin}</span>
           </button>
         )}
       </div>

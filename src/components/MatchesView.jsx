@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
-import { Clock, MapPin, Zap, Flame, Award, ChevronRight, Play, Pause } from 'lucide-react';
+import { MapPin, ChevronRight } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 
-export default function MatchesView({ matches, teams, onQuickScore, onOpenScorekeeper, isAdmin = false }) {
+export default function MatchesView({ matches, teams, t, onQuickScore, onOpenScorekeeper, isAdmin = false }) {
   const [filter, setFilter] = useState('ALL');
 
-  const getTeam = (id) => teams.find((t) => t.id === id) || { name: 'Unknown Team', shortName: 'UNK', badge: '🏀', logoBg: 'bg-slate-700', logoColor: 'text-white' };
+  const getTeam = (id) =>
+    teams.find((tm) => tm.id === id) || {
+      name: 'Unknown Team',
+      shortName: 'UNK',
+      badge: '🏀',
+      logoBg: 'bg-slate-700',
+      logoColor: 'text-white',
+    };
 
   const filteredMatches = matches.filter((m) => {
     if (filter === 'LIVE') return m.status === 'LIVE';
@@ -14,30 +21,37 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
     return true;
   });
 
+  const filterLabels = {
+    ALL: t.filterAll,
+    LIVE: t.filterLive,
+    FINISHED: t.filterFinished,
+    UPCOMING: t.filterUpcoming,
+  };
+
   return (
     <div className="space-y-6">
       
       {/* Filters Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+        <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
           {['ALL', 'LIVE', 'FINISHED', 'UPCOMING'].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                 filter === f
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               {f === 'LIVE' && <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>}
-              {f}
+              {filterLabels[f]}
             </button>
           ))}
         </div>
 
-        <div className="text-[11px] sm:text-xs font-bold text-slate-500">
-          {filteredMatches.length} Matches • Round 5
+        <div className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+          {filteredMatches.length} {t.matchesCount} • {t.round} 5
         </div>
       </div>
 
@@ -52,46 +66,46 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
           return (
             <div
               key={match.id}
-              className={`bg-white rounded-2xl border transition-all overflow-hidden ${
+              className={`bg-white dark:bg-slate-900 rounded-2xl border transition-all overflow-hidden ${
                 isLive
-                  ? 'border-emerald-300 shadow-md ring-1 ring-emerald-200'
-                  : 'border-slate-200 shadow-sm hover:shadow'
+                  ? 'border-emerald-300 dark:border-emerald-700 shadow-md ring-1 ring-emerald-200 dark:ring-emerald-900'
+                  : 'border-slate-200 dark:border-slate-800 shadow-sm hover:shadow'
               }`}
             >
               {/* Match Card Top Banner */}
               <div
-                className={`px-5 py-3 flex items-center justify-between border-b ${
+                className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-2 border-b ${
                   isLive
-                    ? 'bg-emerald-50/70 border-emerald-100'
-                    : 'bg-slate-50/70 border-slate-100'
+                    ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-900'
+                    : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800'
                 }`}
               >
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 shrink-0">
                   {isLive ? (
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black tracking-wider uppercase">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
-                      LIVE
+                      {t.live}
                     </div>
                   ) : isFinished ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold uppercase tracking-wider">
-                      FINAL
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold uppercase tracking-wider">
+                      {t.finalBadge}
                     </span>
                   ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
-                      {match.time || 'UPCOMING'}
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider">
+                      {match.time || t.upcomingDefault}
                     </span>
                   )}
 
                   {isLive && (
-                    <span className="text-xs font-bold text-emerald-800">
+                    <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                       {match.quarter} • {match.timeRemaining}
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center space-x-1.5 text-xs text-slate-500 font-medium">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="truncate max-w-[200px]">{match.venue}</span>
+                <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+                  <span className="truncate max-w-[180px] sm:max-w-[260px]">{match.venue}</span>
                 </div>
               </div>
 
@@ -102,10 +116,10 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                   {/* Home Team */}
                   <div className="col-span-2 md:col-span-3 flex flex-col md:flex-row items-center md:justify-end gap-1.5 md:gap-4 text-center md:text-right">
                     <div className="order-2 md:order-1 min-w-0 w-full md:w-auto">
-                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 leading-tight line-clamp-2 md:line-clamp-none">
+                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight line-clamp-2 md:line-clamp-none">
                         {home.name}
                       </h3>
-                      <div className="text-[10px] sm:text-xs text-slate-400 font-semibold">{home.shortName}</div>
+                      <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 font-semibold">{home.shortName}</div>
                     </div>
                     <div className="order-1 md:order-2 shrink-0">
                       <ClubLogo teamId={home.id} logoUrl={home.logoUrl} size="lg" />
@@ -113,29 +127,29 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                   </div>
 
                   {/* Scoreboard Middle */}
-                  <div className="col-span-3 md:col-span-1 text-center py-1 md:py-0 md:border-x border-slate-100 flex flex-col items-center justify-center">
+                  <div className="col-span-3 md:col-span-1 text-center py-1 md:py-0 md:border-x border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
                     {match.status === 'UPCOMING' ? (
-                      <div className="px-3 py-1 rounded-lg bg-slate-100 text-slate-500 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
+                      <div className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
                         VS
                       </div>
                     ) : (
                       <div className="flex items-center justify-center space-x-1.5 sm:space-x-3">
                         <span className={`text-2xl sm:text-3xl md:text-4xl font-black tabular-nums ${
-                          match.homeScore > match.awayScore ? 'text-slate-900' : 'text-slate-500'
+                          match.homeScore > match.awayScore ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
                         }`}>
                           {match.homeScore}
                         </span>
-                        <span className="text-slate-300 font-bold text-lg sm:text-2xl">-</span>
+                        <span className="text-slate-300 dark:text-slate-600 font-bold text-lg sm:text-2xl">-</span>
                         <span className={`text-2xl sm:text-3xl md:text-4xl font-black tabular-nums ${
-                          match.awayScore > match.homeScore ? 'text-slate-900' : 'text-slate-500'
+                          match.awayScore > match.homeScore ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
                         }`}>
                           {match.awayScore}
                         </span>
                       </div>
                     )}
                     {isLive && (
-                      <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1">
-                        Active Play
+                      <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mt-1">
+                        {t.activePlay}
                       </span>
                     )}
                   </div>
@@ -146,10 +160,10 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                       <ClubLogo teamId={away.id} logoUrl={away.logoUrl} size="lg" />
                     </div>
                     <div className="min-w-0 w-full md:w-auto">
-                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 leading-tight line-clamp-2 md:line-clamp-none">
+                      <h3 className="text-xs sm:text-base md:text-lg font-extrabold text-slate-900 dark:text-slate-100 leading-tight line-clamp-2 md:line-clamp-none">
                         {away.name}
                       </h3>
-                      <div className="text-[10px] sm:text-xs text-slate-400 font-semibold">{away.shortName}</div>
+                      <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 font-semibold">{away.shortName}</div>
                     </div>
                   </div>
 
@@ -157,35 +171,35 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
 
                 {/* Quarters breakdown table for Live / Finished */}
                 {match.quarters && (
-                  <div className="mt-5 pt-4 border-t border-slate-100">
+                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
                     <div className="overflow-x-auto">
                       <table className="w-full text-center text-xs">
                         <thead>
-                          <tr className="text-slate-400 font-bold">
-                            <th className="text-left font-normal py-1">Team</th>
+                          <tr className="text-slate-400 dark:text-slate-500 font-bold">
+                            <th className="text-left font-normal py-1">{t.team}</th>
                             <th className="py-1">Q1</th>
                             <th className="py-1">Q2</th>
                             <th className="py-1">Q3</th>
                             <th className="py-1">Q4</th>
-                            <th className="py-1 font-bold text-slate-700">Total</th>
+                            <th className="py-1 font-bold text-slate-700 dark:text-slate-200">{t.total}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50 font-medium">
+                        <tbody className="divide-y divide-slate-50 dark:divide-slate-800 font-medium">
                           <tr>
-                            <td className="text-left py-1 text-slate-700 font-bold">{home.name}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.home[0]}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.home[1]}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.home[2]}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.home[3]}</td>
-                            <td className="py-1 font-extrabold text-slate-900">{match.homeScore}</td>
+                            <td className="text-left py-1 text-slate-700 dark:text-slate-200 font-bold">{home.name}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[0]}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[1]}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[2]}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.home[3]}</td>
+                            <td className="py-1 font-extrabold text-slate-900 dark:text-white">{match.homeScore}</td>
                           </tr>
                           <tr>
-                            <td className="text-left py-1 text-slate-700 font-bold">{away.name}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.away[0]}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.away[1]}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.away[2]}</td>
-                            <td className="py-1 text-slate-500">{match.quarters.away[3]}</td>
-                            <td className="py-1 font-extrabold text-slate-900">{match.awayScore}</td>
+                            <td className="text-left py-1 text-slate-700 dark:text-slate-200 font-bold">{away.name}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[0]}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[1]}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[2]}</td>
+                            <td className="py-1 text-slate-500 dark:text-slate-400">{match.quarters.away[3]}</td>
+                            <td className="py-1 font-extrabold text-slate-900 dark:text-white">{match.awayScore}</td>
                           </tr>
                         </tbody>
                       </table>
@@ -195,27 +209,27 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
 
                 {/* Live Quick Scoring Bar (Only visible to Authorized Scorekeepers / Admins) */}
                 {isLive && isAdmin && (
-                  <div className="mt-5 pt-4 border-t border-slate-100 bg-slate-50 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-4 flex flex-wrap items-center justify-between gap-3 animate-fadeIn">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                        Quick Add Points:
+                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 p-4 flex flex-wrap items-center justify-between gap-3 animate-fadeIn">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        {t.quickAddPoints}
                       </span>
                       <div className="inline-flex rounded-lg shadow-sm">
                         <button
                           onClick={() => onQuickScore(match.id, 'home', 1)}
-                          className="px-2 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-l-md"
+                          className="px-2 py-1 text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-l-md"
                         >
                           +{home.shortName} 1
                         </button>
                         <button
                           onClick={() => onQuickScore(match.id, 'home', 2)}
-                          className="px-2 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border-t border-b border-slate-200"
+                          className="px-2 py-1 text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-t border-b border-slate-200 dark:border-slate-700"
                         >
                           +2
                         </button>
                         <button
                           onClick={() => onQuickScore(match.id, 'home', 3)}
-                          className="px-2 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-r-md"
+                          className="px-2 py-1 text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-r-md"
                         >
                           +3
                         </button>
@@ -224,19 +238,19 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
                       <div className="inline-flex rounded-lg shadow-sm">
                         <button
                           onClick={() => onQuickScore(match.id, 'away', 1)}
-                          className="px-2 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-l-md"
+                          className="px-2 py-1 text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-l-md"
                         >
                           +{away.shortName} 1
                         </button>
                         <button
                           onClick={() => onQuickScore(match.id, 'away', 2)}
-                          className="px-2 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border-t border-b border-slate-200"
+                          className="px-2 py-1 text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-t border-b border-slate-200 dark:border-slate-700"
                         >
                           +2
                         </button>
                         <button
                           onClick={() => onQuickScore(match.id, 'away', 3)}
-                          className="px-2 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-r-md"
+                          className="px-2 py-1 text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-r-md"
                         >
                           +3
                         </button>
@@ -245,9 +259,9 @@ export default function MatchesView({ matches, teams, onQuickScore, onOpenScorek
 
                     <button
                       onClick={onOpenScorekeeper}
-                      className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 flex items-center gap-1"
                     >
-                      <span>Full Match Control</span>
+                      <span>{t.fullMatchControl}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
