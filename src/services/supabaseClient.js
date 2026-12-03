@@ -120,6 +120,7 @@ const matchToRow = (match) => ({
   quarters: match.quarters || null,
   top_performers: {
     topScorer: match.topScorer || '',
+    countedInBase: Boolean(match.countedInBase),
     performers: Array.isArray(match.topPerformers) ? match.topPerformers : [],
   },
   updated_at: new Date().toISOString(),
@@ -131,6 +132,10 @@ const rowToMatch = (row) => {
     rawTop && !Array.isArray(rawTop) && typeof rawTop === 'object'
       ? rawTop.topScorer || ''
       : '';
+  const countedInBase =
+    rawTop && !Array.isArray(rawTop) && typeof rawTop === 'object'
+      ? Boolean(rawTop.countedInBase)
+      : false;
   const topPerformers = Array.isArray(rawTop)
     ? rawTop
     : rawTop && Array.isArray(rawTop.performers)
@@ -147,6 +152,7 @@ const rowToMatch = (row) => {
     id: row.id,
     round: row.round ?? 5,
     status: row.status || 'UPCOMING',
+    countedInBase,
     quarter: row.quarter || undefined,
     timeRemaining: row.time_remaining || undefined,
     matchDay: matchDay || undefined,

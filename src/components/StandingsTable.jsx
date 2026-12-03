@@ -320,9 +320,15 @@ export default function StandingsTable({
                     <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 sticky left-9 sm:static bg-white dark:bg-slate-900 group-hover:bg-blue-50/40 dark:group-hover:bg-slate-800/60 z-10 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] sm:shadow-none">
                       <div className="flex items-center space-x-2 sm:space-x-3">
                         <ClubLogo teamId={team.id} logoUrl={team.logoUrl} size="sm" />
-                        <span className="font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate max-w-[115px] sm:max-w-none">
+                        <span className="font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate max-w-[100px] sm:max-w-none">
                           {getTeamDisplayName(team, lang)}
                         </span>
+                        {team.isLivePlaying && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-[9px] font-black uppercase text-emerald-700 dark:text-emerald-300 shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                            <span>{t.live}</span>
+                          </span>
+                        )}
                       </div>
                     </td>
 

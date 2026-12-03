@@ -322,6 +322,7 @@ export const INITIAL_MATCHES = [
     id: 'm7',
     round: 4,
     status: 'FINISHED',
+    countedInBase: true,
     matchDay: 'Tue, Dec 1, 2026',
     time: '6:00 PM EAT',
     venue: 'Addis Ababa Stadium Hall',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Header from './components/Header';
 import StandingsTable from './components/StandingsTable';
 import MatchesView from './components/MatchesView';
@@ -25,6 +25,7 @@ import {
   deleteTeamFromSupabase,
 } from './services/supabaseClient';
 import { TRANSLATIONS } from './i18n/translations';
+import { computeStandings } from './utils/standingsEngine';
 
 const DEFAULT_BRAND = {
   logoUrl: '/ebf-logo.jpg',
@@ -357,66 +358,26 @@ export default function App() {
     });
   };
 
-  // When a match is marked finished, update FIBA Standings (Win = 2 PTS, Loss = 1 PT)
+  const liveStandingsTeams = useMemo(
+    () => computeStandings(teams, matches, { roundOnly, selectedRound }),
+    [teams, matches, roundOnly, selectedRound]
+  );
+
+  const fullStandingsTeams = useMemo(
+    () => computeStandings(teams, matches),
+    [teams, matches]
+  );
+
+  // Mark match FINISHED — standings recalculate automatically from live & finished matches without double-counting
   const handleFinishMatch = (matchId) => {
-    const match = matches.find((m) => m.id === matchId);
+    const match = matchesRef.current.find((m) => m.id === matchId);
     if (!match || match.status === 'FINISHED') return;
 
-    const isHomeWinner = match.homeScore > match.awayScore;
-    const winnerId = isHomeWinner ? match.homeTeamId : match.awayTeamId;
-    const loserId = isHomeWinner ? match.awayTeamId : match.homeTeamId;
-
-    const winnerScore = Math.max(match.homeScore, match.awayScore);
-    const loserScore = Math.min(match.homeScore, match.awayScore);
-
-    const updatedMatches = matches.map((m) =>
+    const updatedMatches = matchesRef.current.map((m) =>
       m.id === matchId ? { ...m, status: 'FINISHED' } : m
     );
-
-    const updatedTeams = teams.map((team) => {
-      if (team.id === winnerId) {
-        const newGP = team.gp + 1;
-        const newW = team.w + 1;
-        const newPF = team.pf + winnerScore;
-        const newPA = team.pa + loserScore;
-        const newPD = newPF - newPA;
-        const newForm = ['W', ...team.form.slice(0, 3)];
-        const newPTS = newW * 2 + team.l * 1;
-        return {
-          ...team,
-          gp: newGP,
-          w: newW,
-          pf: newPF,
-          pa: newPA,
-          pd: newPD,
-          form: newForm,
-          pts: newPTS,
-        };
-      } else if (team.id === loserId) {
-        const newGP = team.gp + 1;
-        const newL = team.l + 1;
-        const newPF = team.pf + loserScore;
-        const newPA = team.pa + winnerScore;
-        const newPD = newPF - newPA;
-        const newForm = ['L', ...team.form.slice(0, 3)];
-        const newPTS = team.w * 2 + newL * 1;
-        return {
-          ...team,
-          gp: newGP,
-          l: newL,
-          pf: newPF,
-          pa: newPA,
-          pd: newPD,
-          form: newForm,
-          pts: newPTS,
-        };
-      }
-      return team;
-    });
-
     setMatches(updatedMatches);
-    setTeams(updatedTeams);
-    broadcastUpdate(updatedMatches, updatedTeams);
+    broadcastUpdate(updatedMatches, teamsRef.current, brandRef.current);
   };
 
   // Hide initial EBF splash loader smoothly after mount
@@ -523,7 +484,7 @@ export default function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8">
         {activeTab === 'standings' ? (
           <StandingsTable
-            teams={teams}
+            teams={liveStandingsTeams}
             brand={brand}
             t={t}
             lang={lang}
@@ -545,7 +506,7 @@ export default function App() {
         ) : activeTab === 'matches' ? (
           <MatchesView
             matches={matches}
-            teams={teams}
+            teams={fullStandingsTeams}
             t={t}
             lang={lang}
             onQuickScore={handleQuickScore}
@@ -555,7 +516,7 @@ export default function App() {
           />
         ) : (
           <RostersView
-            teams={teams}
+            teams={fullStandingsTeams}
             t={t}
             lang={lang}
             selectedTeamId={selectedRosterTeamId}
