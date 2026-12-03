@@ -3,7 +3,7 @@ import { MapPin, ChevronRight, Award, Calendar, Clock } from 'lucide-react';
 import ClubLogo from './ClubLogo';
 import { getTeamDisplayName, getVenueDisplayName } from '../i18n/translations';
 
-export default function MatchesView({ matches, teams, t, lang, onQuickScore, onOpenScorekeeper, onSelectTeam, isAdmin = false }) {
+export default function MatchesView({ matches, teams, t, lang, onQuickScore, onOpenScorekeeper, onSelectTeam, onOpenLineup, isAdmin = false }) {
   const [filter, setFilter] = useState('ALL');
   const [roundFilter, setRoundFilter] = useState('ALL');
 
@@ -296,6 +296,19 @@ export default function MatchesView({ matches, teams, t, lang, onQuickScore, onO
                     <span className="font-extrabold text-slate-800 dark:text-slate-100">
                       {match.topScorer}
                     </span>
+                  </div>
+                )}
+
+                {onOpenLineup && (
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => onOpenLineup(match.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1D428A]/10 hover:bg-[#1D428A] text-[#1D428A] hover:text-white dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white text-xs font-bold transition-colors"
+                    >
+                      <span>Lineups &amp; Substitutions</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 )}
 

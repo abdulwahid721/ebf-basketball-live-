@@ -47,6 +47,7 @@ export default function App() {
   const [roundOnly, setRoundOnly] = useState(false);
   const [selectedRosterTeamId, setSelectedRosterTeamId] = useState(null);
   const [rosterFocusNonce, setRosterFocusNonce] = useState(0);
+  const [selectedLineupMatchId, setSelectedLineupMatchId] = useState('');
 
   const handleSelectTeam = (teamId) => {
     if (!teamId) return;
@@ -162,6 +163,11 @@ export default function App() {
     setTimeout(() => {
       setIsSplashVisible(false);
     }, 450);
+  };
+
+  const handleOpenMatchLineup = (matchId) => {
+    setSelectedLineupMatchId(matchId);
+    handleTabChange('lineups');
   };
 
   return () => window.removeEventListener('popstate', handlePopState);
@@ -314,6 +320,11 @@ export default function App() {
     }, 450);
   };
 
+  const handleOpenMatchLineup = (matchId) => {
+    setSelectedLineupMatchId(matchId);
+    handleTabChange('lineups');
+  };
+
   return () => {
       isCancelled = true;
       channelRef.current = null;
@@ -444,6 +455,11 @@ export default function App() {
     }, 450);
   };
 
+  const handleOpenMatchLineup = (matchId) => {
+    setSelectedLineupMatchId(matchId);
+    handleTabChange('lineups');
+  };
+
   return () => clearTimeout(timer);
   }, []);
 
@@ -533,6 +549,11 @@ export default function App() {
     }, 450);
   };
 
+  const handleOpenMatchLineup = (matchId) => {
+    setSelectedLineupMatchId(matchId);
+    handleTabChange('lineups');
+  };
+
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] transition-colors">
       
@@ -604,6 +625,7 @@ export default function App() {
             onQuickScore={handleQuickScore}
             onOpenScorekeeper={() => setIsScorekeeperOpen(true)}
             onSelectTeam={handleSelectTeam}
+            onOpenLineup={handleOpenMatchLineup}
             isAdmin={isAdmin}
           />
         ) : activeTab === 'lineups' ? (
@@ -613,6 +635,8 @@ export default function App() {
             t={t}
             lang={lang}
             isAdmin={isAdmin}
+            selectedMatchId={selectedLineupMatchId}
+            setSelectedMatchId={setSelectedLineupMatchId}
             onUpdateMatchLineup={(matchId, updatedLineups, updatedSubs) => {
               setMatches((prev) => {
                 const updated = prev.map((m) =>

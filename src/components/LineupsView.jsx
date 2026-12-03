@@ -9,9 +9,16 @@ export default function LineupsView({
   t,
   lang = 'en',
   isAdmin = false,
+  selectedMatchId: controlledMatchId,
+  setSelectedMatchId: setControlledMatchId,
   onUpdateMatchLineup,
 }) {
-  const [selectedMatchId, setSelectedMatchId] = useState(matches[0]?.id || '');
+  const [internalMatchId, setInternalMatchId] = useState(matches[0]?.id || '');
+  const selectedMatchId = controlledMatchId || internalMatchId;
+  const setSelectedMatchId = (id) => {
+    setInternalMatchId(id);
+    setControlledMatchId?.(id);
+  };
 
   useEffect(() => {
     if (matches.length > 0 && !matches.some((m) => m.id === selectedMatchId)) {
